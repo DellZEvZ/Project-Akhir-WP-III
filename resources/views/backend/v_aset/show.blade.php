@@ -81,7 +81,7 @@
                                 </div>
 
                                 <div class="mb-2">
-                                    <strong><i class="mdi mdi-shape text-primary"></i> Kategori:</strong><br>
+                                    <strong><i class="mdi mdi-shape-plus text-primary"></i> Kategori:</strong><br>
                                     <span class="ml-4">{{ $aset->kategori }}</span>
                                 </div>
 
@@ -165,7 +165,7 @@
                                     <div class="col-md-6 mb-3">
                                         <label class="text-muted small">Umur Aset</label>
                                         <p class="mb-0">
-                                            <i class="mdi mdi-clock-outline"></i>
+                                            <i class="mdi mdi-clock"></i>
                                             @php
                                                 $umurAset = \Carbon\Carbon::parse($aset->tanggal_pembelian)->diff(\Carbon\Carbon::now());
                                                 $tahun = $umurAset->y;
@@ -271,7 +271,7 @@
                                 @if ($maintenanceStatus == 'overdue' || $maintenanceStatus == 'upcoming')
                                 <div class="text-center mt-3">
                                     <a href="{{ route('backend.aset.edit', $aset->id) }}" class="btn btn-sm btn-warning">
-                                        <i class="mdi mdi-calendar-edit"></i> Update Jadwal Maintenance
+                                        <i class="mdi mdi-pencil-box"></i> Update Jadwal Maintenance
                                     </a>
                                 </div>
                                 @endif

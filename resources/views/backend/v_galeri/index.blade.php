@@ -26,7 +26,7 @@
     </div>
     <div class="col-md-6 text-right">
         <a href="{{ route('backend.galeri.create') }}" class="btn btn-primary">
-            <i class="mdi mdi-camera-plus"></i> Upload Foto
+            <i class="mdi mdi-camera"></i> Upload Foto
         </a>
     </div>
 </div>
@@ -69,10 +69,10 @@
     </div>
     @empty
     <div class="col-12 text-center py-5">
-        <i class="mdi mdi-image-off" style="font-size:64px; color:#ccc;"></i>
+        <i class="mdi mdi-image-broken" style="font-size:64px; color:#ccc;"></i>
         <p class="mt-3 text-muted">Belum ada foto di galeri</p>
         <a href="{{ route('backend.galeri.create') }}" class="btn btn-primary">
-            <i class="mdi mdi-camera-plus"></i> Upload Foto Pertama
+            <i class="mdi mdi-camera"></i> Upload Foto Pertama
         </a>
     </div>
     @endforelse

@@ -147,7 +147,7 @@
         <div class="card">
             <div class="card-header bg-success text-white">
                 <h5 class="card-title mb-0">
-                    <i class="mdi mdi-shield-account"></i> Privasi
+                    <i class="mdi mdi-shield"></i> Privasi
                 </h5>
             </div>
             <div class="card-body">

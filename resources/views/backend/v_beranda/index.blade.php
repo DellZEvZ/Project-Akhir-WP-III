@@ -55,7 +55,7 @@
                     <h2 class="mb-0 font-weight-bold">{{ $totalLayanan }}</h2>
                     <small class="text-white-50">{{ $layananAktif }} layanan aktif</small>
                 </div>
-                <i class="mdi mdi-scissors-cutting" style="font-size:48px; opacity:0.4;"></i>
+                <i class="mdi mdi-content-cut" style="font-size:48px; opacity:0.4;"></i>
             </div>
             <div class="card-footer border-0 bg-transparent pt-0 pb-3 px-4">
                 <a href="{{ route('backend.layanan.index') }}" class="text-white-50 small">Lihat Semua →</a>
@@ -87,7 +87,7 @@
                     <h2 class="mb-0 font-weight-bold">{{ $totalProduk }}</h2>
                     <small class="text-white-50">produk perawatan rambut</small>
                 </div>
-                <i class="mdi mdi-bottle-tonic" style="font-size:48px; opacity:0.4;"></i>
+                <i class="mdi mdi-flask" style="font-size:48px; opacity:0.4;"></i>
             </div>
             <div class="card-footer border-0 bg-transparent pt-0 pb-3 px-4">
                 <a href="{{ route('backend.produk.index') }}" class="text-white-50 small">Lihat Semua →</a>
@@ -225,13 +225,13 @@
                     <i class="mdi mdi-plus"></i> Tambah Layanan
                 </a>
                 <a href="{{ route('backend.galeri.create') }}" class="btn btn-info mr-2 mb-2">
-                    <i class="mdi mdi-camera-plus"></i> Upload Galeri
+                    <i class="mdi mdi-camera"></i> Upload Galeri
                 </a>
                 <a href="{{ route('backend.produk.create') }}" class="btn btn-success mr-2 mb-2">
                     <i class="mdi mdi-plus"></i> Tambah Produk
                 </a>
                 <a href="{{ route('backend.user.index') }}" class="btn btn-secondary mr-2 mb-2">
-                    <i class="mdi mdi-account-supervisor"></i> Kelola User
+                    <i class="mdi mdi-account-star"></i> Kelola User
                 </a>
             </div>
         </div>

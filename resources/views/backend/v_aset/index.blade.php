@@ -25,7 +25,7 @@
                     <div class="col-md-6 text-right">
                         @hasPermission('aset.create')
                         <a href="{{ route('backend.aset.create') }}" class="btn btn-primary">
-                            <i class="mdi mdi-package-variant-plus"></i> Tambah Aset
+                            <i class="mdi mdi-package-variant"></i> Tambah Aset
                         </a>
                         @endhasPermission
                     </div>
@@ -194,7 +194,7 @@
                                         <i class="mdi mdi-package-variant-closed" style="font-size: 48px;"></i>
                                         <p class="mt-3">Tidak ada data aset/inventaris</p>
                                         <a href="{{ route('backend.aset.create') }}" class="btn btn-primary btn-sm">
-                                            <i class="mdi mdi-package-variant-plus"></i> Tambah Aset Pertama
+                                            <i class="mdi mdi-package-variant"></i> Tambah Aset Pertama
                                         </a>
                                     </div>
                                 </td>

@@ -92,7 +92,7 @@
         <div class="card mb-4">
             <div class="card-header bg-warning text-white">
                 <h5 class="card-title mb-0">
-                    <i class="mdi mdi-lock-reset"></i> Ubah Password
+                    <i class="mdi mdi-key-change"></i> Ubah Password
                 </h5>
             </div>
             <div class="card-body">

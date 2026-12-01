@@ -94,7 +94,7 @@
                     <form action="{{ route('backend.order.verify', $order->id) }}" method="POST" class="d-inline">
                         @csrf @method('PUT')
                         <input type="hidden" name="aksi" value="lunas">
-                        <button class="btn btn-success btn-sm"><i class="mdi mdi-check-decagram"></i> Verifikasi Lunas</button>
+                        <button class="btn btn-success btn-sm"><i class="mdi mdi-check-circle"></i> Verifikasi Lunas</button>
                     </form>
                     <form action="{{ route('backend.order.verify', $order->id) }}" method="POST" class="d-inline">
                         @csrf @method('PUT')

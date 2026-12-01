@@ -42,7 +42,7 @@
         <div class="card text-white" style="background:linear-gradient(135deg,#1f6f8b,#2e9bbd);">
             <div class="card-body d-flex justify-content-between align-items-center">
                 <div><h6 class="mb-1 text-white-50">Perlu Verifikasi</h6><h3 class="mb-0">{{ $stats['verifikasi'] }}</h3></div>
-                <i class="mdi mdi-cash-clock" style="font-size:38px;opacity:.4;"></i>
+                <i class="mdi mdi-cash" style="font-size:38px;opacity:.4;"></i>
             </div>
         </div>
     </div>

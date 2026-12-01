@@ -127,7 +127,7 @@
 @if (count($asetOverdue) > 0)
     <div class="card-section">
         <div class="card-section-header">
-            <i class="mdi mdi-clock-alert-outline"></i> Maintenance Overdue (Terlambat)
+            <i class="mdi mdi-clock-alert"></i> Maintenance Overdue (Terlambat)
             <span class="badge badge-danger ml-auto">{{ count($asetOverdue) }} Aset</span>
         </div>
         <div class="card-section-body">

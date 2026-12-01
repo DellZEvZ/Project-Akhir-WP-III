@@ -70,7 +70,7 @@
         <div class="card mb-4">
             <div class="card-header bg-primary text-white">
                 <h5 class="card-title mb-0">
-                    <i class="mdi mdi-database-export"></i> Buat Backup Baru
+                    <i class="mdi mdi-download"></i> Buat Backup Baru
                 </h5>
             </div>
             <div class="card-body">
@@ -253,7 +253,7 @@
                             @empty
                             <tr>
                                 <td colspan="5" class="text-center text-muted py-4">
-                                    <i class="mdi mdi-folder-open" style="font-size: 2rem; color: #ccc;"></i>
+                                    <i class="mdi mdi-folder-outline" style="font-size: 2rem; color: #ccc;"></i>
                                     <p class="mt-2">Belum ada backup. Silakan buat backup baru.</p>
                                 </td>
                             </tr>
@@ -271,7 +271,7 @@
     <div style="background: white; border-radius: 15px; padding: 40px; max-width: 500px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
         <div class="text-center mb-4">
             <div id="progressIcon" style="font-size: 48px; margin-bottom: 15px;">
-                <i class="mdi mdi-loading mdi-spin text-primary"></i>
+                <i class="mdi mdi-refresh mdi-spin text-primary"></i>
             </div>
             <h4 id="progressTitle" class="mb-2">Memproses...</h4>
             <p id="progressMessage" class="text-muted mb-3">Mohon tunggu sebentar</p>

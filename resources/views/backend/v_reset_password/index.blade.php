@@ -17,7 +17,7 @@
 @if (session('error'))   <div class="alert alert-danger">{{ session('error') }}</div> @endif
 
 <div class="alert alert-warning">
-    <i class="mdi mdi-shield-alert"></i>
+    <i class="mdi mdi-alert"></i>
     <b>Verifikasi dulu sebelum menyetujui.</b> Password sementara akan tampil di aplikasi <u>yang mengajukan permintaan</u>.
     Pastikan pemohon benar pemilik akun, misalnya hubungi nomor HP terdaftar di bawah. Menyetujui permintaan palsu
     akan mengunci pemilik asli dan memberi akses ke orang lain. Anda tidak akan melihat password sementaranya.
@@ -39,7 +39,7 @@
                             <td><small>{{ $r->created_at->diffForHumans() }}</small><br><small class="text-muted">{{ $r->created_at->format('d/m/Y H:i') }}</small></td>
                             <td><small class="text-muted">{{ $r->ip_address }}<br>{{ \Illuminate\Support\Str::limit($r->user_agent, 60) }}</small></td>
                             <td>
-                                <a href="{{ route('backend.resetpassword.show', $r) }}" class="btn btn-sm btn-outline-secondary" title="Detail"><i class="mdi mdi-text-search"></i></a>
+                                <a href="{{ route('backend.resetpassword.show', $r) }}" class="btn btn-sm btn-outline-secondary" title="Detail"><i class="mdi mdi-file-find"></i></a>
                                 <form action="{{ route('backend.resetpassword.approve', $r) }}" method="POST" class="d-inline"
                                       onsubmit="return confirm('Setujui reset password untuk {{ e($r->customer?->nama) }}?\n\nPastikan pemohon sudah Anda verifikasi.')">
                                     @csrf <button class="btn btn-sm btn-success"><i class="mdi mdi-check"></i> Setujui</button>
@@ -79,7 +79,7 @@
                             <td><small>{{ $r->decided_at?->format('d/m/Y H:i') ?? '-' }}</small></td>
                             <td><small>{{ $r->decider?->name ?? '-' }}</small></td>
                             <td><small>{{ $r->delivered_at?->format('d/m/Y H:i') ?? '-' }}</small></td>
-                            <td><a href="{{ route('backend.resetpassword.show', $r) }}" class="btn btn-sm btn-outline-primary"><i class="mdi mdi-text-search"></i> Detail</a></td>
+                            <td><a href="{{ route('backend.resetpassword.show', $r) }}" class="btn btn-sm btn-outline-primary"><i class="mdi mdi-file-find"></i> Detail</a></td>
                         </tr>
                     @empty
                         <tr><td colspan="7" class="text-center text-muted">Belum ada.</td></tr>

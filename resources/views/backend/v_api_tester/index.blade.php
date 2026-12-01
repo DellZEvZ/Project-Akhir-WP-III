@@ -23,7 +23,51 @@
     .at-pre { background:#1e1e1e; color:#d4d4d4; padding:12px; border-radius:6px; max-height:460px; overflow:auto; font-size:12.5px; white-space:pre-wrap; word-break:break-word; }
     .at-code { font-family:Consolas,Menlo,monospace; }
     .at-status { font-weight:700; padding:2px 10px; border-radius:4px; color:#fff; }
+    .rs-card { border:1px solid #e3e6ea; border-radius:10px; padding:14px 16px; background:#fff; height:100%; }
+    .rs-card h6 { font-family:Consolas,Menlo,monospace; font-weight:700; font-size:17px; margin:0; }
+    .rs-pill { display:inline-block; font-size:11.5px; font-weight:600; padding:2px 9px; border-radius:20px; margin-left:6px; vertical-align:middle; }
+    .rs-rec { background:#e6f6ee; color:#1a7a48; } .rs-hit { background:#e3f2fd; color:#1565c0; } .rs-ago { background:#f1f3f5; color:#666; font-weight:500; }
+    .rs-url { font-family:Consolas,Menlo,monospace; font-size:12px; color:#6c757d; word-break:break-all; }
+    .rs-label { font-size:10.5px; font-weight:700; letter-spacing:.5px; color:#8a8f98; margin:10px 0 5px; }
+    .rs-chip { display:inline-block; font-size:11.5px; padding:2px 8px; border-radius:6px; margin:0 4px 4px 0; background:#eef7f4; border:1px solid #cfe8df; font-family:Consolas,Menlo,monospace; }
+    .rs-chip small { color:#8a8f98; font-size:10px; }
+    .rs-chip.pk { background:#eceff3; border-color:#d7dbe0; }
+    .rs-auth { font-size:10.5px; padding:1px 7px; border-radius:4px; margin-left:6px; }
 </style>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+        <h5 class="mb-0"><i class="mdi mdi-database"></i> Resource API <span id="rsCount" class="text-muted">({{ $resources->count() }})</span></h5>
+        <small class="text-muted">Endpoint RESTful yang tersedia, jumlah record, dan hits (jumlah permintaan). Total hits: <b id="rsTotal">-</b>
+            <span id="rsNote" class="ml-2"></span></small>
+    </div>
+    <button type="button" id="rsReload" class="btn btn-sm btn-outline-secondary"><i class="mdi mdi-refresh"></i> Muat ulang</button>
+</div>
+<div class="row mb-3" id="rsGrid">
+    @foreach ($resources as $r)
+        <div class="col-lg-6 mb-3" data-resource="{{ $r['path'] }}">
+            <div class="rs-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="d-inline">{{ $r['path'] }}</h6>
+                        <span class="rs-pill rs-rec" data-f="records">... record</span>
+                        <span class="rs-pill rs-hit" data-f="hits">... hits</span>
+                        <span class="rs-pill rs-ago" data-f="ago">belum pernah diakses</span>
+                    </div>
+                    <span class="rs-auth badge {{ $r['auth'] ? 'badge-warning' : 'badge-success' }}">{{ $r['auth'] ? 'butuh token' : 'publik' }}</span>
+                </div>
+                <div class="text-muted small mt-1">{{ $r['desc'] }}</div>
+                <div class="rs-url mt-1"><span data-f="url"></span>
+                    <a href="#" class="ml-1 text-muted" data-act="copy" title="Salin alamat"><i class="mdi mdi-content-copy"></i></a></div>
+                <div class="rs-label">SKEMA KOLOM:</div>
+                <div data-f="columns"><span class="text-muted small">{{ $r['path'] === '/auth' || $r['path'] === '/shipping' ? 'Tidak ada tabel tunggal.' : 'memuat...' }}</span></div>
+                <div class="mt-2 text-right">
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-act="try"><i class="mdi mdi-send"></i> Coba di Tester</button>
+                </div>
+            </div>
+        </div>
+    @endforeach
+</div>
 
 <div class="alert alert-warning py-2">
     <i class="mdi mdi-alert"></i>
@@ -198,7 +242,7 @@
             }
         }
 
-        var btn = $('btnSend'); btn.disabled = true; btn.innerHTML = '<i class="mdi mdi-loading mdi-spin"></i> Mengirim...';
+        var btn = $('btnSend'); btn.disabled = true; btn.innerHTML = '<i class="mdi mdi-refresh mdi-spin"></i> Mengirim...';
         var t0 = performance.now();
         try {
             var res = await fetch(url, opt);
@@ -275,6 +319,79 @@
     }
     $('btnClearHist').addEventListener('click', function () { store(false, HKEY, []); renderHistory(); });
     renderHistory();
+
+    // ================= Resource API: record, hits, skema =================
+    var RES_URL = @json(url('backend/api-tester/resources'));
+    var RES_META = @json($resources);
+    var grid = $('rsGrid');
+
+    function cardOf(path) { return grid.querySelector('[data-resource="' + path + '"]'); }
+    function field(card, f) { return card.querySelector('[data-f="' + f + '"]'); }
+    function fmtNum(n) { return Number(n).toLocaleString('id-ID'); }
+    function agoId(ts) {
+        var s = Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 1000));
+        if (s < 45) return 'baru saja';
+        var m = Math.round(s / 60); if (m < 60) return m + ' menit yang lalu';
+        var h = Math.round(m / 60); if (h < 22) return h + ' jam yang lalu';
+        var d = Math.round(h / 24); return d <= 1 ? 'kemarin' : d + ' hari yang lalu';
+    }
+
+    // alamat lengkap tiap resource + tombol salin / coba
+    RES_META.forEach(function (r) {
+        var card = cardOf(r.path); if (!card) return;
+        field(card, 'url').textContent = API_BASE + r.path;
+        card.querySelector('[data-act="copy"]').addEventListener('click', function (e) {
+            e.preventDefault();
+            if (navigator.clipboard) navigator.clipboard.writeText(API_BASE + r.path);
+        });
+        card.querySelector('[data-act="try"]').addEventListener('click', function () {
+            var m = r.tester[0], p = r.tester[1];
+            var btn = [].slice.call(document.querySelectorAll('#endpointList .at-item')).filter(function (x) {
+                return x.querySelector('.at-method').textContent === m && x.querySelector('code').textContent === p;
+            })[0];
+            if (btn) { btn.click(); var tgt = $('reqPath'); if (tgt.scrollIntoView) tgt.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        });
+    });
+
+    function renderRes(data) {
+        $('rsTotal').textContent = fmtNum(data.total_hits);
+        data.resources.forEach(function (r) {
+            var card = cardOf(r.path); if (!card) return;
+            field(card, 'records').textContent = r.records === null ? 'tanpa tabel' : fmtNum(r.records) + ' record';
+            field(card, 'hits').textContent = fmtNum(r.hits) + ' hits';
+            var ago = field(card, 'ago');
+            ago.textContent = r.last_hit ? agoId(r.last_hit) : 'belum pernah diakses';
+            ago.dataset.ts = r.last_hit || '';
+            if (r.columns && r.columns.length) {
+                var box = field(card, 'columns'); box.textContent = '';
+                r.columns.forEach(function (c) {
+                    var chip = document.createElement('span'); chip.className = 'rs-chip' + (c.primary ? ' pk' : '');
+                    chip.appendChild(document.createTextNode(c.name + ' '));
+                    var t = document.createElement('small'); t.textContent = c.primary ? '(primary)' : '(' + c.type + ')';
+                    chip.appendChild(t); box.appendChild(chip);
+                });
+            }
+        });
+    }
+
+    var resTimer = null, resBusy = false;
+    async function loadRes() {
+        if (resBusy) return; resBusy = true;
+        try {
+            var res = await fetch(RES_URL, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+            if (res.status === 401 || res.status === 419 || res.redirected) { $('rsNote').textContent = 'Sesi berakhir, muat ulang halaman.'; resBusy = false; return; }
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            renderRes(await res.json()); $('rsNote').textContent = '';
+        } catch (e) { $('rsNote').textContent = 'Gagal memuat statistik (' + e.message + ')'; }
+        resBusy = false;
+    }
+    function schedule() { clearTimeout(resTimer); resTimer = setTimeout(async function () { if (!document.hidden) await loadRes(); schedule(); }, 10000); }
+    $('rsReload').addEventListener('click', loadRes);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) loadRes(); });
+    setInterval(function () {   // waktu relatif tetap berjalan di antara pemuatan
+        grid.querySelectorAll('[data-f="ago"]').forEach(function (el) { if (el.dataset.ts) el.textContent = agoId(el.dataset.ts); });
+    }, 30000);
+    loadRes(); schedule();
 })();
 </script>
 @endpush

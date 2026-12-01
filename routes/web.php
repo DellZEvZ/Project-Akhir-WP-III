@@ -251,6 +251,7 @@ Route::middleware(['auth'])->group(function () {
 
     // API Tester (Super Admin saja; dicek di controller)
     Route::get('backend/api-tester', [\App\Http\Controllers\ApiTesterController::class, 'index'])->name('backend.apitester.index');
+    Route::get('backend/api-tester/resources', [\App\Http\Controllers\ApiTesterController::class, 'resources'])->name('backend.apitester.resources');
 
     // Manajemen Booking (admin)
     Route::get('backend/order', [OrderController::class, 'index'])->name('backend.order.index');

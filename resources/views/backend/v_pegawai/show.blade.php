@@ -76,7 +76,7 @@
                                 </div>
 
                                 <div class="mb-2">
-                                    <strong><i class="mdi mdi-office-building text-primary"></i> Departemen:</strong><br>
+                                    <strong><i class="mdi mdi-domain text-primary"></i> Departemen:</strong><br>
                                     <span class="ml-4">{{ $pegawai->departemen }}</span>
                                 </div>
 
@@ -149,7 +149,7 @@
                         <div class="card border mb-3">
                             <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
                                 <h5 class="card-title mb-0 text-white">
-                                    <i class="mdi mdi-calendar-account"></i> Informasi Kepegawaian
+                                    <i class="mdi mdi-calendar"></i> Informasi Kepegawaian
                                 </h5>
                             </div>
                             <div class="card-body">
@@ -164,7 +164,7 @@
                                     <div class="col-md-6 mb-3">
                                         <label class="text-muted small">Masa Kerja</label>
                                         <p class="mb-0">
-                                            <i class="mdi mdi-briefcase-clock"></i>
+                                            <i class="mdi mdi-briefcase"></i>
                                             @php
                                                 $masaKerja = \Carbon\Carbon::parse($pegawai->tanggal_masuk)->diff(\Carbon\Carbon::now());
                                                 $tahun = $masaKerja->y;
@@ -196,7 +196,7 @@
                                         <label class="text-muted small">Umur</label>
                                         <p class="mb-0">
                                             @if ($pegawai->tanggal_lahir)
-                                                <i class="mdi mdi-account-clock"></i>
+                                                <i class="mdi mdi-clock"></i>
                                                 {{ \Carbon\Carbon::parse($pegawai->tanggal_lahir)->age }} tahun
                                             @else
                                                 <span class="text-muted">-</span>

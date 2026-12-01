@@ -308,6 +308,8 @@
     <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
 <![endif]-->
 
+    {{-- MDI 1.8.36 belum punya kelas mdi-spin; tambahkan agar ikon loading berputar --}}
+    <style>.mdi-spin:before{display:inline-block;animation:mdi-spin 1s infinite linear}@keyframes mdi-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}</style>
 </head>
 
 <body>
@@ -376,10 +378,10 @@
                             </a>
                             <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                                 <a class="dropdown-item" href="{{ route('backend.barber.create') }}"><i class="mdi mdi-content-cut"></i> Barber Baru</a>
-                                <a class="dropdown-item" href="{{ route('backend.layanan.create') }}"><i class="mdi mdi-scissors-cutting"></i> Layanan Baru</a>
-                                <a class="dropdown-item" href="{{ route('backend.galeri.create') }}"><i class="mdi mdi-camera-plus"></i> Upload Galeri</a>
+                                <a class="dropdown-item" href="{{ route('backend.layanan.create') }}"><i class="mdi mdi-content-cut"></i> Layanan Baru</a>
+                                <a class="dropdown-item" href="{{ route('backend.galeri.create') }}"><i class="mdi mdi-camera"></i> Upload Galeri</a>
                                 <div class="dropdown-divider"></div>
-                                <a class="dropdown-item" href="{{ route('backend.produk.create') }}"><i class="mdi mdi-bottle-tonic"></i> Produk Baru</a>
+                                <a class="dropdown-item" href="{{ route('backend.produk.create') }}"><i class="mdi mdi-flask"></i> Produk Baru</a>
                             </div>
                         </li>
                         <!-- ============================================================== -->
@@ -572,7 +574,7 @@
                         @if(auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('admin'))
                         <li class="sidebar-item">
                             <a class="sidebar-link waves-effect waves-dark" href="{{ route('backend.resetpassword.index') }}" aria-expanded="false">
-                                <i class="mdi mdi-lock-reset"></i>
+                                <i class="mdi mdi-key-change"></i>
                                 <span class="hide-menu">Reset Password</span>
                             </a>
                         </li>
@@ -582,7 +584,7 @@
                         @if(auth()->user()->hasRole('super-admin'))
                         <li class="sidebar-item">
                             <a class="sidebar-link waves-effect waves-dark" href="{{ route('backend.apitester.index') }}" aria-expanded="false">
-                                <i class="mdi mdi-api"></i>
+                                <i class="mdi mdi-code-braces"></i>
                                 <span class="hide-menu">API Tester</span>
                             </a>
                         </li>
@@ -603,13 +605,13 @@
                                 </li>
                                 <li class="sidebar-item">
                                     <a href="{{ route('backend.produk.index') }}" class="sidebar-link">
-                                        <i class="mdi mdi-bottle-tonic"></i>
+                                        <i class="mdi mdi-flask"></i>
                                         <span class="hide-menu">Produk Rambut</span>
                                     </a>
                                 </li>
                                 <li class="sidebar-item">
                                     <a href="{{ route('backend.layanan.index') }}" class="sidebar-link">
-                                        <i class="mdi mdi-scissors-cutting"></i>
+                                        <i class="mdi mdi-content-cut"></i>
                                         <span class="hide-menu">Layanan</span>
                                     </a>
                                 </li>
@@ -619,13 +621,13 @@
                         {{-- LAPORAN --}}
                         <li class="sidebar-item">
                             <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
-                                <i class="mdi mdi-file-document-multiple"></i>
+                                <i class="mdi mdi-file-multiple"></i>
                                 <span class="hide-menu">Laporan</span>
                             </a>
                             <ul aria-expanded="false" class="collapse first-level">
                                 <li class="sidebar-item">
                                     <a href="{{ route('backend.laporan.formproduk') }}" class="sidebar-link">
-                                        <i class="mdi mdi-bottle-tonic"></i>
+                                        <i class="mdi mdi-flask"></i>
                                         <span class="hide-menu">Laporan Produk</span>
                                     </a>
                                 </li>
@@ -641,7 +643,7 @@
                         {{-- USER MANAGEMENT --}}
                         <li class="sidebar-item">
                             <a class="sidebar-link waves-effect waves-dark" href="{{ route('backend.user.index') }}" aria-expanded="false">
-                                <i class="mdi mdi-account-supervisor"></i>
+                                <i class="mdi mdi-account-star"></i>
                                 <span class="hide-menu">User Management</span>
                             </a>
                         </li>
@@ -650,7 +652,7 @@
                             <a class="sidebar-link has-arrow waves-effect waves-dark"
                             href="javascript:void(0)"
                             aria-expanded="false">
-                                <i class="mdi mdi-cog"></i>
+                                <i class="mdi mdi-settings"></i>
                                 <span class="hide-menu">Pengaturan</span>
                             </a>
 

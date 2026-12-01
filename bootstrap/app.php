@@ -32,6 +32,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\RedirectBarberToAttendance::class,
         ]);
+
+        // Hitung hits per resource API (dashboard di API Tester). Sengaja middleware GLOBAL,
+        // bukan grup 'api': middleware rute diurutkan menurut prioritas sehingga auth:sanctum
+        // berjalan lebih dulu dan permintaan 401 tidak akan pernah sampai ke penghitung.
+        $middleware->append(\App\Http\Middleware\CountApiHits::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

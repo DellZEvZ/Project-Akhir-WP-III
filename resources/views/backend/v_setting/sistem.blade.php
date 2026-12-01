@@ -29,7 +29,7 @@
         <div class="card">
             <div class="card-header bg-primary text-white">
                 <h5 class="card-title mb-0">
-                    <i class="mdi mdi-cog"></i> Pengaturan Sistem
+                    <i class="mdi mdi-settings"></i> Pengaturan Sistem
                 </h5>
             </div>
             <div class="card-body">
