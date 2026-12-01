@@ -177,7 +177,7 @@
 
                 <!-- Pagination -->
                 <div class="mt-3">
-                    {{ $logs->links() }}
+                    {{ $logs->links('pagination::bootstrap-4') }}
                 </div>
 
                 <!-- Additional Info -->

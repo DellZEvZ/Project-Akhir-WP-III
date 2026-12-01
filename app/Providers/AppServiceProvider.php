@@ -10,6 +10,7 @@ use App\Models\Layanan;
 use App\Models\Produk;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Blade;
@@ -30,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Website pelanggan memakai Bootstrap 5 (bawaan Laravel = Tailwind, membuat panah navigasi
+        // halaman tampil raksasa). Panel admin (Bootstrap 4) memanggil links('pagination::bootstrap-4').
+        Paginator::useBootstrapFive();
+
         // Batas laju login/registrasi API: 10 percobaan per menit per IP klien.
         // Di balik Cloudflare, ip() berisi IP edge (dipakai bersama semua orang),
         // jadi kuncinya CF-Connecting-IP bila valid.

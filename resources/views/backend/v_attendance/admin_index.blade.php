@@ -202,7 +202,7 @@
 
                     <!-- Pagination -->
                     <div class="mt-3">
-                        {{ $attendances->links() }}
+                        {{ $attendances->links('pagination::bootstrap-4') }}
                     </div>
                 </div>
             </div>

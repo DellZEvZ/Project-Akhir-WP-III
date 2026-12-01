@@ -114,7 +114,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="mt-3">{{ $layanans->links() }}</div>
+                <div class="mt-3">{{ $layanans->links('pagination::bootstrap-4') }}</div>
             </div>
         </div>
     </div>

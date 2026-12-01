@@ -61,7 +61,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-3">{{ $logs->links() }}</div>
+        <div class="mt-3">{{ $logs->links('pagination::bootstrap-4') }}</div>
     </div>
 </div>
 @endsection

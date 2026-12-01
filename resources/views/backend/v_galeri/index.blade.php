@@ -78,7 +78,7 @@
     @endforelse
 </div>
 
-<div class="mt-2">{{ $galeris->links() }}</div>
+<div class="mt-2">{{ $galeris->links('pagination::bootstrap-4') }}</div>
 @endsection
 
 @push('scripts')

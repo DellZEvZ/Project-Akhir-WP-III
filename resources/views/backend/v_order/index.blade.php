@@ -165,7 +165,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-3" data-live-region="order-pages">{{ $orders->links() }}</div>
+        <div class="mt-3" data-live-region="order-pages">{{ $orders->links('pagination::bootstrap-4') }}</div>
     </div>
 </div>
 @endsection

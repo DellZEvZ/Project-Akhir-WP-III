@@ -65,7 +65,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-3" data-live-region="ulasan-pages">{{ $ulasans->links() }}</div>
+        <div class="mt-3" data-live-region="ulasan-pages">{{ $ulasans->links('pagination::bootstrap-4') }}</div>
     </div>
 </div>
 @endsection

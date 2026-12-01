@@ -126,7 +126,7 @@
                 </div>
 
                 <div class="mt-3">
-                    {{ $barbers->links() }}
+                    {{ $barbers->links('pagination::bootstrap-4') }}
                 </div>
             </div>
         </div>
