@@ -216,7 +216,7 @@
         Swal.fire({
             icon: 'success',
             title: 'Berhasil!',
-            text: '{{ session("success") }}',
+            text: @json(session("success")),
             timer: 2000,
             showConfirmButton: false
         });
@@ -230,7 +230,7 @@
         Swal.fire({
             icon: 'error',
             title: 'Error!',
-            text: '{{ session("error") }}',
+            text: @json(session("error")),
         });
     });
 </script>

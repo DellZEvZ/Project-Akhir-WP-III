@@ -748,9 +748,9 @@
         // =======================================================
         @if(session()->has('error'))
         Swal.fire({
-            icon: '{{ session("error.type") ?? "error" }}',
-            title: '{{ session("error.title") }}',
-            text: '{{ session("error.message") }}',
+            icon: @json(session("error.type") ?? "error"),
+            title: @json(session("error.title")),
+            text: @json(session("error.message")),
             confirmButtonColor: '#667eea',
             confirmButtonText: 'OK',
             timer: 5000,
@@ -766,9 +766,9 @@
 
         @if(session()->has('success'))
         Swal.fire({
-            icon: '{{ session("success.type") ?? "success" }}',
-            title: '{{ session("success.title") }}',
-            text: '{{ session("success.message") }}',
+            icon: @json(session("success.type") ?? "success"),
+            title: @json(session("success.title")),
+            text: @json(session("success.message")),
             confirmButtonColor: '#667eea',
             confirmButtonText: 'OK',
             timer: 3000,

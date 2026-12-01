@@ -25,8 +25,8 @@
 
 <div class="card">
     <div class="card-body">
-        <h5 class="mb-3">Menunggu persetujuan <span class="badge badge-danger" id="pendingBadge">{{ $menunggu->count() }}</span></h5>
-        <div class="table-responsive">
+        <h5 class="mb-3">Menunggu persetujuan <span class="badge badge-danger" id="pendingBadge" data-live-region="reset-badge">{{ $menunggu->count() }}</span></h5>
+        <div class="table-responsive" data-live-region="reset-pending">
             <table class="table table-hover">
                 <thead class="thead-light">
                     <tr><th>Pelanggan</th><th>Kontak terdaftar</th><th>Diajukan</th><th>IP &amp; perangkat pemohon</th><th style="width:190px">Aksi</th></tr>
@@ -62,7 +62,7 @@
 <div class="card">
     <div class="card-body">
         <h5 class="mb-3">Riwayat terakhir</h5>
-        <div class="table-responsive">
+        <div class="table-responsive" data-live-region="reset-history">
             <table class="table table-sm">
                 <thead><tr><th>Pelanggan</th><th>Status</th><th>Diajukan</th><th>Diputuskan</th><th>Oleh</th><th>Diambil app</th><th>Detail</th></tr></thead>
                 <tbody>
@@ -91,22 +91,3 @@
 </div>
 @endsection
 
-@push('scripts')
-<script>
-(function () {
-    // Muat ulang otomatis bila jumlah permintaan menunggu berubah (1 query per pemeriksaan).
-    var COUNT_URL = @json(url('backend/reset-password/count'));
-    var known = {{ $menunggu->count() }};
-    async function cek() {
-        if (document.hidden) return;
-        try {
-            var res = await fetch(COUNT_URL, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
-            if (!res.ok || res.redirected) return;
-            var d = await res.json();
-            if (typeof d.pending === 'number' && d.pending !== known) { window.location.reload(); }
-        } catch (e) {}
-    }
-    setInterval(cek, 8000);
-})();
-</script>
-@endpush

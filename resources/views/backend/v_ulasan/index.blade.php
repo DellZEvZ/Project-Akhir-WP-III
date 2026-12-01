@@ -17,7 +17,7 @@
     <div class="alert alert-success">{{ session('success') }}</div>
 @endif
 
-<div class="row">
+<div class="row" data-live-region="ulasan-stats">
     <div class="col-md-3 mb-3"><div class="card text-white" style="background:linear-gradient(135deg,#800020,#a0283c)"><div class="card-body"><h6 class="mb-1 text-white-50">Total Ulasan</h6><h3 class="mb-0">{{ $total }}</h3></div></div></div>
     <div class="col-md-3 mb-3"><div class="card text-white" style="background:linear-gradient(135deg,#c9821f,#e0a040)"><div class="card-body"><h6 class="mb-1 text-white-50">Rata-rata Rating</h6><h3 class="mb-0">{{ $rata }} <small>/ 5</small></h3></div></div></div>
 </div>
@@ -39,7 +39,7 @@
             <div class="col-md-2"><button class="btn btn-secondary btn-block">Cari</button></div>
         </form>
 
-        <div class="table-responsive">
+        <div class="table-responsive" data-live-region="ulasan-table">
             <table class="table table-hover">
                 <thead>
                     <tr><th>Pelanggan</th><th>Layanan</th><th>Rating</th><th>Komentar</th><th>Waktu</th><th style="width:80px">Aksi</th></tr>
@@ -65,7 +65,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-3">{{ $ulasans->links() }}</div>
+        <div class="mt-3" data-live-region="ulasan-pages">{{ $ulasans->links() }}</div>
     </div>
 </div>
 @endsection

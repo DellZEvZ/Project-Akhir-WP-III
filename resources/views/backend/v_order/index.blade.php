@@ -21,7 +21,7 @@
 @endif
 
 <!-- Stat ringkas -->
-<div class="row">
+<div class="row" data-live-region="order-stats">
     <div class="col-md-3 mb-3">
         <div class="card text-white" style="background:linear-gradient(135deg,#800020,#a0283c);">
             <div class="card-body d-flex justify-content-between align-items-center">
@@ -78,7 +78,7 @@
             </div>
         </form>
 
-        <div class="table-responsive">
+        <div class="table-responsive" data-live-region="order-table">
             <table class="table table-striped table-bordered">
                 <thead class="thead-dark">
                     <tr>
@@ -165,7 +165,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-3">{{ $orders->links() }}</div>
+        <div class="mt-3" data-live-region="order-pages">{{ $orders->links() }}</div>
     </div>
 </div>
 @endsection

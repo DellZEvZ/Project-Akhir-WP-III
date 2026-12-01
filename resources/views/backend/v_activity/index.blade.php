@@ -16,10 +16,6 @@
 <style>
     @keyframes logFlash { from { background:#fff3cd; } to { background:transparent; } }
     .log-new { animation: logFlash 3s ease-out; }
-    .live-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; background:#bbb; }
-    .live-on .live-dot { background:#27ae60; box-shadow:0 0 0 0 rgba(39,174,96,.6); animation:livePulse 1.8s infinite; }
-    .live-err .live-dot { background:#c0392b; }
-    @keyframes livePulse { 70% { box-shadow:0 0 0 8px rgba(39,174,96,0); } 100% { box-shadow:0 0 0 0 rgba(39,174,96,0); } }
 </style>
 
 <div class="row">
@@ -49,11 +45,6 @@
                 </select>
             </div>
             <div class="col-md-2"><a href="{{ route('backend.aktivitas.index') }}" class="btn btn-secondary btn-block">Reset</a></div>
-            <div class="col-md-3 text-right">
-                <button type="button" id="liveToggle" class="btn btn-outline-secondary btn-block" title="Perbarui otomatis tiap beberapa detik">
-                    <span class="live-dot"></span><span id="liveLabel">Live</span>
-                </button>
-            </div>
         </form>
 
         <div class="table-responsive">
@@ -85,18 +76,18 @@
     var onFirstPage = !params.get('page') || params.get('page') === '1';
 
     var body = document.getElementById('logBody');
-    var btn = document.getElementById('liveToggle');
-    var label = document.getElementById('liveLabel');
     var timer = null, running = false;
 
-    function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
-    var enabled = store('aktivitas_live') !== 'off';
+    // Memakai tombol Live global di navbar (layout). Halaman ini punya feed sendiri yang lebih ringan
+    // (hanya baris baru), jadi polling umum layout dimatikan untuk halaman ini.
+    var Live = window.PanelLive;
+    Live.claim();
+    var enabled = Live.isOn();
 
     function setState(state, text) {
-        btn.classList.remove('live-on', 'live-err');
-        if (state === 'on') btn.classList.add('live-on');
-        if (state === 'err') btn.classList.add('live-err');
-        label.textContent = text;
+        var title = state === 'on' ? 'Live aktif: log baru muncul otomatis. Klik untuk mematikan.'
+                  : state === 'err' ? 'Gagal memuat log baru, mencoba lagi' : 'Live mati. Klik untuk menyalakan.';
+        Live.setStatus(state, text, title);
     }
 
     // ---- waktu relatif (Indonesia) ----
@@ -158,13 +149,11 @@
     }
 
     function apply() {
-        if (!onFirstPage) { btn.disabled = true; setState('off', 'Live hanya di halaman 1'); return; }
+        if (!onFirstPage) { Live.setStatus('na', 'Live', 'Live hanya berjalan di halaman 1'); return; }
         if (enabled) { setState('on', 'Live'); schedule(500); }
         else { clearTimeout(timer); setState('off', 'Live mati'); }
     }
-    btn.addEventListener('click', function () {
-        enabled = !enabled; store('aktivitas_live', enabled ? 'on' : 'off'); apply();
-    });
+    Live.onChange(function (on) { enabled = on; apply(); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && enabled) { schedule(200); } });
     apply();
 })();

@@ -310,6 +310,20 @@
 
     {{-- MDI 1.8.36 belum punya kelas mdi-spin; tambahkan agar ikon loading berputar --}}
     <style>.mdi-spin:before{display:inline-block;animation:mdi-spin 1s infinite linear}@keyframes mdi-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}</style>
+    {{-- Tombol Live di navbar (dipakai semua halaman panel) --}}
+    <style>
+        .live-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.35);color:#fff;font-size:13px;line-height:18px;white-space:nowrap;user-select:none;transition:background .2s,border-color .2s,opacity .2s}
+        .live-pill:hover,.live-pill:focus{color:#fff;background:rgba(255,255,255,.08);text-decoration:none}
+        .live-pill .live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9aa0a6}
+        .live-pill.live-on{border-color:rgba(39,174,96,.8)}
+        .live-pill.live-on .live-dot{background:#2ecc71;animation:livePulse 1.8s infinite}
+        .live-pill.live-err{border-color:rgba(231,76,60,.8)}
+        .live-pill.live-err .live-dot{background:#e74c3c}
+        .live-pill.live-na{opacity:.55}
+        @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(46,204,113,.6)}70%{box-shadow:0 0 0 7px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+        tr.live-new>td{animation:liveRow 2.5s ease-out}
+        @keyframes liveRow{from{background:#fff6d6}to{background:transparent}}
+    </style>
 </head>
 
 <body>
@@ -397,6 +411,14 @@
                     <!-- Right side toggle and nav items -->
                     <!-- ============================================================== -->
                     <ul class="navbar-nav float-right">
+                        <!-- ============================================================== -->
+                        <!-- Live: perbarui data halaman otomatis (Booking, Ulasan, Reset Password, Dashboard, Traffic) -->
+                        <!-- ============================================================== -->
+                        <li class="nav-item d-flex align-items-center mr-2">
+                            <a href="javascript:void(0)" id="panelLiveBtn" class="live-pill live-off" role="switch" aria-checked="false" title="Live: perbarui data di halaman ini otomatis">
+                                <span class="live-dot"></span><span id="panelLiveLabel">Live</span>
+                            </a>
+                        </li>
                         <!-- ============================================================== -->
                         <!-- Notifications -->
                         <!-- ============================================================== -->
@@ -773,6 +795,100 @@
     <script src="{{ asset('backend/extra-libs/multicheck/jquery.multicheck.js') }}"></script>
     <script src="{{ asset('backend/extra-libs/DataTables/datatables.min.js') }}"></script>
 
+    {{-- Live global: halaman yang punya [data-live-region] dimuat ulang diam-diam tiap INTERVAL,
+         lalu hanya bagian yang berubah yang diganti. Halaman dengan mekanisme sendiri (Traffic)
+         memanggil PanelLive.claim() dan memakai tombol yang sama. --}}
+    <script>
+    window.PanelLive = (function () {
+        var KEY = 'panel_live', INTERVAL = 8000, RETRY = 15000;
+        var btn = document.getElementById('panelLiveBtn');
+        var label = document.getElementById('panelLiveLabel');
+        function store(v) { try { if (v === undefined) return localStorage.getItem(KEY); localStorage.setItem(KEY, v); } catch (e) {} return null; }
+        var enabled = store() !== 'off', claimed = false, listeners = [];
+        var timer = null, running = false, paused = false;
+
+        function setStatus(state, text, title) {
+            if (!btn) return;
+            btn.classList.remove('live-on', 'live-off', 'live-err', 'live-na');
+            btn.classList.add('live-' + state);
+            btn.setAttribute('aria-checked', enabled ? 'true' : 'false');
+            label.textContent = text;
+            if (title) btn.title = title;
+        }
+        function regions() { return Array.prototype.slice.call(document.querySelectorAll('[data-live-region]')); }
+
+        // Jangan ganti isi saat admin sedang berinteraksi: dialog terbuka, mengetik di dalam bagian live,
+        // memilih teks, atau sedang mengirim form.
+        function busy() {
+            if (paused) return true;
+            if (document.querySelector('.modal.show, .swal2-container')) return true;
+            var a = document.activeElement;
+            if (a && a.closest && a.closest('[data-live-region]') && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
+            var sel = window.getSelection && window.getSelection();
+            return !!(sel && String(sel).length);
+        }
+        function schedule(ms) { clearTimeout(timer); if (enabled && !claimed && regions().length) timer = setTimeout(poll, ms); }
+        function rowKey(tr) { var c = tr.querySelector('td'); return c ? c.textContent.trim() : ''; }
+
+        async function poll() {
+            if (!enabled || claimed) return;
+            if (document.hidden) { setStatus('on', 'Live (jeda)'); return; }
+            if (running) return;
+            if (busy()) { schedule(2000); return; }
+            running = true;
+            try {
+                var res = await fetch(window.location.href, {
+                    headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin', cache: 'no-store'
+                });
+                if (res.redirected || res.status === 401 || res.status === 419) {
+                    running = false; setStatus('err', 'Sesi berakhir', 'Muat ulang halaman lalu login lagi'); return;
+                }
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                var doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+                if (!busy()) {
+                    regions().forEach(function (el) {
+                        var fresh = doc.querySelector('[data-live-region="' + el.getAttribute('data-live-region') + '"]');
+                        if (!fresh || fresh.innerHTML === el.innerHTML) return;
+                        var lama = {};
+                        el.querySelectorAll('tbody tr').forEach(function (tr) { lama[rowKey(tr)] = 1; });
+                        el.innerHTML = fresh.innerHTML;
+                        el.querySelectorAll('tbody tr').forEach(function (tr) { var k = rowKey(tr); if (k && !lama[k]) tr.classList.add('live-new'); });
+                    });
+                }
+                running = false; setStatus('on', 'Live', 'Live aktif: data diperbarui otomatis. Klik untuk mematikan.'); schedule(INTERVAL);
+            } catch (e) {
+                running = false; setStatus('err', 'Terputus', 'Gagal memuat data, mencoba lagi'); schedule(RETRY);
+            }
+        }
+
+        function apply() {
+            listeners.forEach(function (fn) { try { fn(enabled); } catch (e) {} });
+            if (claimed) return; // halaman itu sendiri yang mengatur status tombol
+            if (!regions().length) {
+                setStatus('na', enabled ? 'Live' : 'Live mati', 'Halaman ini tidak punya data live. Live tersedia di Dashboard, Booking, Traffic, Ulasan, dan Reset Password.');
+                return;
+            }
+            if (enabled) { setStatus('on', 'Live', 'Live aktif: data diperbarui otomatis. Klik untuk mematikan.'); schedule(INTERVAL); }
+            else { clearTimeout(timer); setStatus('off', 'Live mati', 'Live mati. Klik untuk menyalakan.'); }
+        }
+
+        if (btn) btn.addEventListener('click', function () { enabled = !enabled; store(enabled ? 'on' : 'off'); apply(); });
+        document.addEventListener('visibilitychange', function () { if (!document.hidden && enabled && !claimed) schedule(300); });
+        // Saat admin mengirim form (ubah status, hapus), hentikan polling agar pesan "Berhasil"
+        // tidak terpakai oleh permintaan latar.
+        document.addEventListener('submit', function () { paused = true; clearTimeout(timer); }, true);
+        document.addEventListener('DOMContentLoaded', apply);
+
+        return {
+            isOn: function () { return enabled; },
+            claim: function () { claimed = true; clearTimeout(timer); },
+            onChange: function (fn) { listeners.push(fn); },
+            setStatus: setStatus
+        };
+    })();
+    </script>
+
     @stack('scripts')
 
     <!-- sweetalert -->
@@ -799,7 +915,7 @@
         Swal.fire({
             icon: 'success',
             title: 'Berhasil!',
-            text: "{{ session('success') }}"
+            text: @json(session('success'))
         });
     </script>
     @endif
@@ -810,8 +926,8 @@
     <script>
         Swal.fire({
             icon: 'error',
-            title: "{{ session('error_permission_title') }}",
-            text: "{{ session('error_permission_message') }}",
+            title: @json(session('error_permission_title')),
+            text: @json(session('error_permission_message')),
             confirmButtonText: 'OK',
             confirmButtonColor: '#d33'
         });
@@ -820,7 +936,8 @@
     <!-- konfirmasi permission denied End-->
     <script type="text/javascript">
         //Konfirmasi delete
-        $('.show_confirm').click(function(event) {
+        // didelegasikan ke document agar tetap jalan setelah tabel diganti oleh Live
+        $(document).on('click', '.show_confirm', function(event) {
             var form = $(this).closest("form");
             var konfdelete = $(this).data("konf-delete");
             event.preventDefault();

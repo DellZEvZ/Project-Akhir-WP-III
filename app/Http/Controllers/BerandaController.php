@@ -29,12 +29,15 @@ class BerandaController extends Controller
                 'totalProduk'    => Produk::count(),
                 'layananTerbaru' => Layanan::latest()->take(5)->get(),
                 'barberTerbaru'  => Barber::where('status', 'aktif')->latest()->take(5)->get(),
-                'bookingBaru'    => Order::where('status', 'confirmed')->count(),
-                'bookingTerbaru' => Order::with(['customer', 'orderItems'])
-                    ->where('status', '!=', 'pending')
-                    ->latest()->take(5)->get(),
             ];
         });
+
+        // Booking tidak ikut cache: bagian "Booking Terbaru" diperbarui live (polling),
+        // jadi harus selalu membaca data terkini.
+        $stats['bookingBaru']    = Order::where('status', 'confirmed')->count();
+        $stats['bookingTerbaru'] = Order::with(['customer', 'orderItems'])
+            ->where('status', '!=', 'pending')
+            ->latest()->take(5)->get();
 
         return view('backend.v_beranda.index', array_merge($stats, [
             'judul' => 'Dashboard Barbershop',
