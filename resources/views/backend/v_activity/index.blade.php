@@ -135,6 +135,12 @@
                     body.insertBefore(tr, first);
                 });
                 while (body.querySelectorAll('tr[data-id]').length > MAX_ROWS) { body.lastElementChild.remove(); }
+                // Akun yang baru dihapus: ganti nama di baris lama milik pelanggan itu.
+                (data.deleted_customers || []).forEach(function (cid) {
+                    body.querySelectorAll('tr[data-customer="' + cid + '"] .js-oleh').forEach(function (td) {
+                        td.innerHTML = '<span class="text-muted">Pengguna Terhapus #' + Number(cid) + '</span> <span class="badge badge-danger">Akun dihapus</span>';
+                    });
+                });
                 if (data.stats) Object.keys(data.stats).forEach(function (k) {
                     var el = document.getElementById('stat-' + k); if (el) el.textContent = data.stats[k];
                 });

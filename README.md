@@ -154,9 +154,3 @@ menjalankan migrasi dan menyimpan cache konfigurasi, rute, dan view.
 
 Variabel rahasia (kredensial database, `APP_KEY`, kunci API pihak ketiga) diisi lewat environment server,
 bukan disimpan di repository.
-
----
-
-## Tim
-
-Proyek kelompok 2 orang: pengembangan teknis (backend, API, aplikasi) dan penyusunan laporan serta pengelolaan server.

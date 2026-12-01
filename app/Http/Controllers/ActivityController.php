@@ -3,12 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\Customer;
 use Illuminate\Http\Request;
 
 class ActivityController extends Controller
 {
     /** Batas baris baru per sekali polling (cegah balasan raksasa setelah tab lama tidak aktif). */
     private const FEED_LIMIT = 50;
+
+    /**
+     * Id pelanggan (dari log yang ditampilkan) yang akunnya sudah dihapus. Akun yang dihapus dianonimkan
+     * dengan email "terhapus-{id}@deleted.invalid", jadi cukup 1 query untuk semua baris.
+     * Hasil: [customer_id => true].
+     */
+    private function deletedCustomers($logs): array
+    {
+        $ids = collect($logs)->map(fn ($l) => $l->properties['customer_id'] ?? null)->filter()->unique()->values();
+        if ($ids->isEmpty()) {
+            return [];
+        }
+
+        return Customer::whereIn('id', $ids)->where('email', 'like', '%@deleted.invalid')
+            ->pluck('id')->mapWithKeys(fn ($id) => [$id => true])->all();
+    }
 
     /** Terapkan filter modul/aksi yang sama untuk daftar utama dan feed realtime. */
     private function filtered(Request $request)
@@ -63,6 +80,7 @@ class ActivityController extends Controller
             'logs'    => $logs,
             'modules' => $modules,
             'stats'   => $this->stats(),
+            'deleted' => $this->deletedCustomers($logs->items()),
             // id log terbaru yang sudah tampil; polling meminta yang lebih baru dari ini.
             'latestId' => (int) ($logs->max('id') ?? 0),
         ]);
@@ -86,12 +104,15 @@ class ActivityController extends Controller
             return response()->json(['count' => 0, 'latest_id' => $after]);
         }
 
-        $html = $rows->map(fn ($log) => view('backend.v_activity._row', ['log' => $log])->render())->implode('');
+        $deleted = $this->deletedCustomers($rows);
+        $html = $rows->map(fn ($log) => view('backend.v_activity._row', ['log' => $log, 'deleted' => $deleted])->render())->implode('');
 
         return response()->json([
             'count'     => $rows->count(),
             'latest_id' => (int) $rows->max('id'),
             'html'      => $html,
+            // Baris lama di layar milik akun yang baru dihapus ikut diganti oleh JS.
+            'deleted_customers' => array_keys($deleted),
             'stats'     => $this->stats(),
         ]);
     }

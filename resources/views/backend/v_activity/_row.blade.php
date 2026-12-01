@@ -6,13 +6,17 @@
     ];
     $ic = $icons[$log->action_type] ?? ['mdi-information', '#666'];
 @endphp
-<tr data-id="{{ $log->id }}">
+@php $cid = $log->properties['customer_id'] ?? null; @endphp
+<tr data-id="{{ $log->id }}" @if ($cid) data-customer="{{ $cid }}" @endif>
     <td class="text-center"><i class="mdi {{ $ic[0] }}" style="font-size:22px;color:{{ $ic[1] }}"></i></td>
     <td>{{ $log->description }}</td>
     <td><span class="badge badge-light text-uppercase">{{ $log->module }}</span></td>
-    <td>
+    <td class="js-oleh">
         @if ($log->user)
             {{ $log->user->name }}
+        @elseif ($cid && isset($deleted[$cid]))
+            {{-- Akun sudah dihapus: nama lama tidak ditampilkan lagi (id tetap ada untuk penelusuran) --}}
+            <span class="text-muted">Pengguna Terhapus #{{ $cid }}</span> <span class="badge badge-danger">Akun dihapus</span>
         @elseif (!empty($log->properties['customer_nama']))
             {{ $log->properties['customer_nama'] }} <span class="badge badge-light">Customer</span>
         @elseif (!empty($log->properties['customer_id']))
