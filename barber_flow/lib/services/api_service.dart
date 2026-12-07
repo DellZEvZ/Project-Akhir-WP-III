@@ -8,17 +8,18 @@ import '../config/app_config.dart';
 class ApiService {
   static const String _tokenKey = 'auth_token';
 
-  static Future<String?> getToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_tokenKey);
-  }
+  /// Token login HANYA di memori: tetap ada selama aplikasi hidup (termasuk di latar belakang),
+  /// dan hilang bila aplikasi dipaksa berhenti atau digeser dari daftar aplikasi terbaru.
+  static String? _token;
 
-  static Future<void> saveToken(String token) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_tokenKey, token);
-  }
+  static Future<String?> getToken() async => _token;
 
-  static Future<void> clearToken() async {
+  static Future<void> saveToken(String token) async => _token = token;
+
+  static Future<void> clearToken() async => _token = null;
+
+  /// Hapus token yang dulu disimpan permanen oleh versi sebelumnya.
+  static Future<void> hapusTokenLama() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
   }

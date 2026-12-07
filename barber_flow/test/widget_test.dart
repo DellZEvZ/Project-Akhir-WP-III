@@ -3,11 +3,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:barber_flow/main.dart';
+import 'package:barber_flow/services/api_service.dart';
 import 'package:barber_flow/pages/lupa_password_page.dart';
 import 'package:barber_flow/pages/ubah_password_page.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test('Token login hanya di memori, token permanen versi lama dihapus', () async {
+    SharedPreferences.setMockInitialValues({'auth_token': 'lama'});
+    expect(await ApiService.getToken(), isNull); // token di disk tidak dipakai lagi
+
+    await ApiService.hapusTokenLama();
+    await ApiService.saveToken('baru');
+    expect(await ApiService.getToken(), 'baru');
+    expect((await SharedPreferences.getInstance()).getString('auth_token'), isNull);
+
+    await ApiService.clearToken();
+    expect(await ApiService.getToken(), isNull);
+  });
 
   testWidgets('Welcome page tampil', (WidgetTester tester) async {
     await tester.pumpWidget(const BarberFlowApp());
