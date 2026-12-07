@@ -4,6 +4,7 @@ import '../services/auth_service.dart';
 import '../services/booking_service.dart';
 import '../services/catalog_service.dart';
 import 'booking_summary.dart';
+import '../widgets/rupiah.dart';
 
 /// Form pemesanan layanan. Wajib pilih barber agar sistem bisa mencegah
 /// bentrok jadwal per-barber (barber A & B boleh dibooking di jam yang
@@ -183,7 +184,7 @@ class _BookingFormState extends State<BookingForm> {
                         Text(widget.layanan['nama'],
                             style: const TextStyle(
                                 color: Colors.white, fontWeight: FontWeight.bold)),
-                        Text('Rp ${widget.layanan['harga']}',
+                        Text(rupiah(widget.layanan['harga']),
                             style: const TextStyle(color: Colors.white70)),
                       ],
                     ),

@@ -3,6 +3,7 @@ import '../theme.dart';
 import '../widgets/foto.dart';
 import '../services/cart_service.dart';
 import 'cart_page.dart';
+import '../widgets/rupiah.dart';
 
 /// Halaman detail produk. Data diterima via constructor.
 class DetailProduk extends StatefulWidget {
@@ -43,7 +44,7 @@ class _DetailProdukState extends State<DetailProduk> {
                 Text(produk['nama'],
                     style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
-                Text('Rp ${produk['harga']}',
+                Text(rupiah(produk['harga']),
                     style: const TextStyle(
                         color: AppColors.primary, fontSize: 22, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),

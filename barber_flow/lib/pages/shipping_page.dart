@@ -6,6 +6,7 @@ import '../services/cart_service.dart';
 import '../services/shipping_service.dart';
 import '../services/booking_service.dart';
 import 'booking_summary_produk.dart';
+import '../widgets/rupiah.dart';
 
 /// Halaman pilih alamat & ongkos kirim (RajaOngkir) untuk pesanan produk.
 /// Mengikuti pola yang sama dengan versi web: cari tujuan -> pilih kurir ->
@@ -265,7 +266,7 @@ class _ShippingPageState extends State<ShippingPage> {
                 onTap: () => setState(() => _ongkirTerpilih = s),
                 title: Text('${s['service']}'),
                 subtitle: Text('Estimasi: ${s['etd'] ?? '-'}'),
-                trailing: Text('Rp ${s['cost']}', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
+                trailing: Text(rupiah(s['cost']), style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
               ),
             );
           }),
@@ -275,7 +276,7 @@ class _ShippingPageState extends State<ShippingPage> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(8)),
               child: Text(
-                'Dipilih: ${_kurir.toUpperCase()} ${_ongkirTerpilih!['service']} — Rp ${_ongkirTerpilih!['cost']}',
+                'Dipilih: ${_kurir.toUpperCase()} ${_ongkirTerpilih!['service']} — ${rupiah(_ongkirTerpilih!['cost'])}',
                 style: TextStyle(color: Colors.green.shade800),
               ),
             ),

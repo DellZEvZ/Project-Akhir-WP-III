@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'payment_page.dart';
+import '../widgets/rupiah.dart';
 
 /// Halaman ringkasan pemesanan (menerima data dari form via constructor).
 class BookingSummary extends StatelessWidget {
@@ -74,7 +75,7 @@ class BookingSummary extends StatelessWidget {
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   const Divider(),
                   _row('Layanan', layanan['nama']),
-                  _row('Harga', 'Rp ${layanan['harga']}'),
+                  _row('Harga', rupiah(layanan['harga'])),
                   _row('Durasi', '${layanan['durasi']} menit'),
                   if (barberNama != null) _row('Barber', barberNama!),
                   const Divider(),

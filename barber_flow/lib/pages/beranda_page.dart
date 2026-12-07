@@ -5,6 +5,7 @@ import '../theme.dart';
 import '../services/catalog_service.dart';
 import '../widgets/foto.dart';
 import 'detail_layanan.dart';
+import '../widgets/rupiah.dart';
 
 /// Halaman Beranda — menampilkan paket unggulan dari API.
 class BerandaPage extends StatefulWidget {
@@ -175,7 +176,7 @@ class _PaketCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                   const SizedBox(height: 2),
-                  Text('Rp ${paket['harga']}',
+                  Text(rupiah(paket['harga']),
                       style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 2),
                   Text('${paket['durasi']} menit',

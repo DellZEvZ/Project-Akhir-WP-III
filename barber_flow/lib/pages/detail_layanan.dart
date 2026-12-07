@@ -3,6 +3,7 @@ import '../theme.dart';
 import '../widgets/foto.dart';
 import '../widgets/tombol_pesan.dart';
 import 'booking_form.dart';
+import '../widgets/rupiah.dart';
 
 /// Halaman detail layanan/paket. Data diterima via constructor.
 class DetailLayanan extends StatelessWidget {
@@ -24,7 +25,7 @@ class DetailLayanan extends StatelessWidget {
                 Text(layanan['nama'],
                     style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
-                Text('Rp ${layanan['harga']}',
+                Text(rupiah(layanan['harga']),
                     style: const TextStyle(
                         color: AppColors.primary, fontSize: 22, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'payment_page.dart';
+import '../widgets/rupiah.dart';
 
 /// Ringkasan pesanan PRODUK setelah berhasil dibuat di server.
 /// [order] adalah hasil format() dari BookingApiController (sudah berisi
@@ -48,14 +49,14 @@ class BookingSummaryProduk extends StatelessWidget {
                 children: [
                   const Text('Detail Pesanan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   const Divider(),
-                  ...items.map((i) => _row('${i['nama']} x${i['qty']}', 'Rp ${i['harga']}')),
+                  ...items.map((i) => _row('${i['nama']} x${i['qty']}', rupiah(i['harga']))),
                   const Divider(),
                   _row('Alamat', '${order['alamat_kirim'] ?? '-'}'),
                   _row('Tujuan', '${order['kota_tujuan_label'] ?? '-'}'),
                   _row('Kurir', '${order['kurir'] ?? '-'} ${order['layanan_ongkir'] ?? ''}'),
-                  _row('Ongkos Kirim', 'Rp ${order['biaya_ongkir'] ?? 0}'),
+                  _row('Ongkos Kirim', rupiah(order['biaya_ongkir'] ?? 0)),
                   const Divider(),
-                  _row('Total Bayar', 'Rp $totalAkhir'),
+                  _row('Total Bayar', rupiah(totalAkhir)),
                 ],
               ),
             ),

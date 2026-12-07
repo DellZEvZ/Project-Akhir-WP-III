@@ -3,6 +3,7 @@ import '../theme.dart';
 import '../services/api_service.dart';
 import '../services/booking_service.dart';
 import 'gateway_page.dart';
+import '../widgets/rupiah.dart';
 
 /// Halaman pilih metode + kanal pembayaran. Online → gateway simulasi,
 /// cash → langsung tercatat.
@@ -93,7 +94,7 @@ class _PaymentPageState extends State<PaymentPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(widget.namaLayanan, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 6),
-              Text('Total: Rp ${widget.total}', style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.bold)),
+              Text('Total: ${rupiah(widget.total)}', style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.bold)),
             ]),
           ),
           const SizedBox(height: 20),

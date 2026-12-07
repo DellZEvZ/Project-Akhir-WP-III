@@ -3,6 +3,7 @@ import '../theme.dart';
 import '../services/cart_service.dart';
 import '../widgets/foto.dart';
 import 'shipping_page.dart';
+import '../widgets/rupiah.dart';
 
 /// Halaman keranjang produk. Data diambil dari [CartService] (in-memory).
 class CartPage extends StatefulWidget {
@@ -74,13 +75,13 @@ class _CartPageState extends State<CartPage> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      'Rp ${produk['harga']}',
+                                      rupiah(produk['harga']),
                                       style: const TextStyle(
                                           color: AppColors.primary,
                                           fontWeight: FontWeight.bold),
                                     ),
                                     Text(
-                                      'Subtotal: Rp ${item.subtotal}',
+                                      'Subtotal: ${rupiah(item.subtotal)}',
                                       style: const TextStyle(
                                           fontSize: 12, color: Colors.grey),
                                     ),
@@ -165,7 +166,7 @@ class _CartPageState extends State<CartPage> {
                             const Text('Subtotal',
                                 style: TextStyle(
                                     color: Colors.grey, fontSize: 12)),
-                            Text('Rp ${_cart.totalHarga}',
+                            Text(rupiah(_cart.totalHarga),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 18)),

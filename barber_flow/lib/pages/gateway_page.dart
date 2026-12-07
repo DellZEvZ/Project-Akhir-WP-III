@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../services/api_service.dart';
 import '../services/booking_service.dart';
+import '../widgets/rupiah.dart';
 
 /// Simulasi halaman gateway pembayaran mitra (bank / e-wallet).
 class GatewayPage extends StatefulWidget {
@@ -114,7 +115,7 @@ class _GatewayPageState extends State<GatewayPage> {
                         decoration: BoxDecoration(color: const Color(0xFFF6F6F6), borderRadius: BorderRadius.circular(10)),
                         child: Column(children: [
                           const Text('Total Pembayaran', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                          Text('Rp ${widget.total}',
+                          Text(rupiah(widget.total),
                               style: const TextStyle(color: AppColors.primary, fontSize: 26, fontWeight: FontWeight.bold)),
                         ]),
                       ),
