@@ -13,7 +13,7 @@
     <td><span class="badge badge-light text-uppercase">{{ $log->module }}</span></td>
     <td class="js-oleh">
         @if ($log->user)
-            {{ $log->user->name }}
+            {{ $log->user->nama }}
         @elseif ($cid && isset($deleted[$cid]))
             {{-- Akun sudah dihapus: nama lama tidak ditampilkan lagi (id tetap ada untuk penelusuran) --}}
             <span class="text-muted">Pengguna Terhapus #{{ $cid }}</span> <span class="badge badge-danger">Akun dihapus</span>

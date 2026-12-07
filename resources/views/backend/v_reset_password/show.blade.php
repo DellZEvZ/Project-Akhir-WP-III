@@ -41,7 +41,7 @@
                 <tr><th>Perangkat pemohon</th><td><small>{{ $r->user_agent ?: '-' }}</small></td></tr>
                 <tr><th>Batas berlaku</th><td>{{ $fmt($r->expires_at) }}</td></tr>
                 <tr><th colspan="2" class="pt-3 text-muted">Keputusan admin</th></tr>
-                <tr><th>Diputuskan oleh</th><td>{{ $r->decider ? $r->decider->name . ' (' . $r->decider->email . ')' : '-' }}</td></tr>
+                <tr><th>Diputuskan oleh</th><td>{{ $r->decider ? $r->decider->nama . ' (' . $r->decider->email . ')' : '-' }}</td></tr>
                 <tr><th>Waktu keputusan</th><td>{{ $fmt($r->decided_at) }}</td></tr>
                 <tr><th colspan="2" class="pt-3 text-muted">Penyerahan password sementara ke app</th></tr>
                 <tr><th>Diambil pada</th><td>{{ $fmt($r->delivered_at) }}</td></tr>
@@ -95,7 +95,7 @@
                             <td><small>{{ $l->created_at->format('d/m/Y H:i:s') }}</small></td>
                             <td>{{ $l->description }}</td>
                             <td>
-                                @if ($l->user) {{ $l->user->name }} <span class="badge badge-light">Admin</span>
+                                @if ($l->user) {{ $l->user->nama }} <span class="badge badge-light">Admin</span>
                                 @else <span class="text-muted">Pelanggan</span> @endif
                             </td>
                             <td><small class="text-muted">{{ $l->ip_address }}</small></td>

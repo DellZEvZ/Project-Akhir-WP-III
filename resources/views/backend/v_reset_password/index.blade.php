@@ -77,7 +77,7 @@
                             <td><span class="badge badge-{{ $l[1] }}">{{ $l[0] }}</span></td>
                             <td><small>{{ $r->created_at->format('d/m/Y H:i') }}</small></td>
                             <td><small>{{ $r->decided_at?->format('d/m/Y H:i') ?? '-' }}</small></td>
-                            <td><small>{{ $r->decider?->name ?? '-' }}</small></td>
+                            <td><small>{{ $r->decider?->nama ?? '-' }}</small></td>
                             <td><small>{{ $r->delivered_at?->format('d/m/Y H:i') ?? '-' }}</small></td>
                             <td><a href="{{ route('backend.resetpassword.show', $r) }}" class="btn btn-sm btn-outline-primary"><i class="mdi mdi-file-find"></i> Detail</a></td>
                         </tr>
