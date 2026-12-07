@@ -18,6 +18,8 @@ booking, bayar, ulasan, ubah profil, hapus akun) langsung tercatat dan terlihat 
 ## Fitur utama
 
 ### Aplikasi Android (`barber_flow/`)
+- Sesi login disimpan di memori: tetap masuk selama aplikasi hidup (termasuk di latar belakang), dan harus login
+  lagi setelah aplikasi dipaksa berhenti atau digeser dari daftar aplikasi terbaru.
 - Registrasi dan login dengan email/password (login Google tersedia bila client ID Android dikonfigurasi).
 - Katalog layanan, produk, barber, dan galeri dari API.
 - **Booking**: pilih layanan, barber, tanggal, dan jam; server menolak jadwal yang bentrok.
@@ -45,6 +47,81 @@ booking, bayar, ulasan, ubah profil, hapus akun) langsung tercatat dan terlihat 
 ### Website pelanggan (`/`)
 Katalog layanan/produk/barber/galeri, akun pelanggan (termasuk login Google), keranjang booking, checkout,
 pembayaran, cek ongkos kirim (RajaOngkir), dan struk.
+
+---
+
+## Tampilan aplikasi
+
+> Data pada gambar adalah data contoh.
+
+### Masuk
+
+| Selamat datang | Login | Lupa password | Menunggu persetujuan admin |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-welcome.jpg" width="220" alt="Selamat datang"> | <img src="docs/screenshots/02-login.jpg" width="220" alt="Login"> | <img src="docs/screenshots/14-lupa-password.jpg" width="220" alt="Lupa password"> | <img src="docs/screenshots/15-menunggu-persetujuan.jpg" width="220" alt="Menunggu persetujuan admin"> |
+
+### Katalog
+
+| Beranda | Layanan | Produk | Galeri |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/03-beranda.jpg" width="220" alt="Beranda"> | <img src="docs/screenshots/04-layanan.jpg" width="220" alt="Layanan"> | <img src="docs/screenshots/05-produk.jpg" width="220" alt="Produk"> | <img src="docs/screenshots/06-galeri.jpg" width="220" alt="Galeri"> |
+
+### Booking dan pembayaran
+
+| Detail layanan | Form pemesanan | Riwayat pesanan | Struk |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/07-detail-layanan.jpg" width="220" alt="Detail layanan"> | <img src="docs/screenshots/08-form-booking.jpg" width="220" alt="Form pemesanan"> | <img src="docs/screenshots/09-riwayat.jpg" width="220" alt="Riwayat pesanan"> | <img src="docs/screenshots/12-struk.jpg" width="220" alt="Struk"> |
+
+### Ubah data (CRUD) dan akun
+
+| Ubah booking | Ubah ulasan | Akun dan profil |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/10-ubah-booking.jpg" width="220" alt="Ubah booking"> | <img src="docs/screenshots/11-ulasan.jpg" width="220" alt="Ubah ulasan"> | <img src="docs/screenshots/13-akun.jpg" width="220" alt="Akun dan profil"> |
+
+### Pembelian produk dan ongkos kirim
+
+Ongkos kirim dihitung lewat layanan RajaOngkir berdasarkan tujuan dan kurir yang dipilih; total bayar = harga barang + ongkir.
+
+| Detail produk | Keranjang | Cek ongkos kirim |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/16-detail-produk.jpg" width="220" alt="Detail produk"> | <img src="docs/screenshots/17-keranjang.jpg" width="220" alt="Keranjang"> | <img src="docs/screenshots/18-ongkos-kirim.jpg" width="220" alt="Cek ongkos kirim"> |
+
+| Layanan kurir dipilih | Ringkasan dan total |
+|:---:|:---:|
+| <img src="docs/screenshots/19-ongkir-dipilih.jpg" width="220" alt="Layanan kurir dipilih"> | <img src="docs/screenshots/20-ringkasan-pesanan.jpg" width="220" alt="Ringkasan dan total"> |
+
+### Metode pembayaran
+
+> Pembayaran bersifat simulasi: tidak ada transaksi uang sungguhan.
+
+| Transfer bank | E-wallet | Bayar di tempat |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/21-transfer-bank.jpg" width="220" alt="Transfer bank"> | <img src="docs/screenshots/22-ewallet.jpg" width="220" alt="E-wallet"> | <img src="docs/screenshots/23-bayar-di-tempat.jpg" width="220" alt="Bayar di tempat"> |
+
+| Virtual account | Gateway e-wallet | Pembayaran berhasil |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/24-gateway-bank.jpg" width="220" alt="Virtual account"> | <img src="docs/screenshots/25-gateway-ewallet.jpg" width="220" alt="Gateway e-wallet"> | <img src="docs/screenshots/26-pembayaran-berhasil.jpg" width="220" alt="Pembayaran berhasil"> |
+
+### Reset password dengan persetujuan admin
+
+Pelanggan mengajukan dari aplikasi, admin memverifikasi lalu menyetujui, dan password sementara tampil sekali di aplikasi pemohon (disamarkan pada gambar).
+
+| 1. Menunggu admin | 3. Password sementara | 4. Wajib buat password baru |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/15-menunggu-persetujuan.jpg" width="220" alt="1. Menunggu admin"> | <img src="docs/screenshots/27-password-sementara.jpg" width="220" alt="3. Password sementara"> | <img src="docs/screenshots/28-buat-password-baru.jpg" width="220" alt="4. Wajib buat password baru"> |
+
+**2a. Panel admin: permintaan menunggu persetujuan**
+
+<img src="docs/screenshots/admin-1-permintaan-reset.jpg" width="900" alt="2a. Panel admin: permintaan menunggu persetujuan">
+
+**2b. Panel admin: reset disetujui**
+
+<img src="docs/screenshots/admin-2-reset-disetujui.jpg" width="900" alt="2b. Panel admin: reset disetujui">
+
+**2c. Panel admin: detail penelusuran permintaan**
+
+<img src="docs/screenshots/admin-3-detail-reset.jpg" width="900" alt="2c. Panel admin: detail penelusuran permintaan">
+
 
 ---
 
