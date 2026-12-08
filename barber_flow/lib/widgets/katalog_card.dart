@@ -10,6 +10,7 @@ class KatalogCard extends StatelessWidget {
   final IconData icon;
   final String? subtitle; // mis. "30 menit" atau kategori
   final VoidCallback onTap;
+  final bool fotoUtuh;
 
   const KatalogCard({
     super.key,
@@ -17,6 +18,7 @@ class KatalogCard extends StatelessWidget {
     required this.onTap,
     this.icon = Icons.content_cut,
     this.subtitle,
+    this.fotoUtuh = false,
   });
 
   String _rupiah(int n) {
@@ -45,7 +47,7 @@ class KatalogCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Foto(url: item['gambar'], height: 110, fallbackIcon: icon),
+            Foto(url: item['gambar'], height: fotoUtuh ? 130 : 110, fallbackIcon: icon, utuh: fotoUtuh),
             Padding(
               padding: const EdgeInsets.all(8),
               child: Column(

@@ -11,12 +11,16 @@ class Foto extends StatelessWidget {
   final double height;
   final IconData fallbackIcon;
 
+  /// true: seluruh gambar tampil tanpa dipotong (dipakai untuk foto produk).
+  final bool utuh;
+
   const Foto({
     super.key,
     required this.url,
     this.width,
     this.height = 180,
     this.fallbackIcon = Icons.content_cut,
+    this.utuh = false,
   });
 
   Widget _fallback() => Container(
@@ -31,11 +35,11 @@ class Foto extends StatelessWidget {
     // Tidak ada foto → tampilkan ikon fallback.
     if (url == null || url!.isEmpty) return _fallback();
 
-    return CachedNetworkImage(
+    final gambar = CachedNetworkImage(
       imageUrl: url!,
       width: width ?? double.infinity,
       height: height,
-      fit: BoxFit.cover,
+      fit: utuh ? BoxFit.contain : BoxFit.cover,
       placeholder: (context, _) => Shimmer.fromColors(
         baseColor: Colors.grey.shade300,
         highlightColor: Colors.grey.shade100,
@@ -47,5 +51,7 @@ class Foto extends StatelessWidget {
       ),
       errorWidget: (context, _, _) => _fallback(),
     );
+
+    return utuh ? ColoredBox(color: const Color(0xFFF2F1EF), child: gambar) : gambar;
   }
 }

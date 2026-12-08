@@ -117,6 +117,7 @@ class _ProdukPageState extends State<ProdukPage> {
                     return KatalogCard(
                       item: produk,
                       icon: Icons.shopping_bag,
+                      fotoUtuh: true,
                       subtitle: produk['kategori']?.toString(),
                       onTap: () async {
                         await Navigator.push(

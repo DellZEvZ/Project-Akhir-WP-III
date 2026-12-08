@@ -28,7 +28,7 @@ class _DetailProdukState extends State<DetailProduk> {
       appBar: AppBar(title: Text(produk['nama'])),
       body: ListView(
         children: [
-          Foto(url: produk['gambar'], height: 240, fallbackIcon: Icons.shopping_bag),
+          Foto(url: produk['gambar'], height: 240, fallbackIcon: Icons.shopping_bag, utuh: true),
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(

@@ -61,7 +61,7 @@
                     @php $img = $p->foto ? asset('storage/img-produk/'.$p->foto) : asset('image/img-default.jpg'); @endphp
                     <div class="col-md-3 col-6 product-cell">
                         <div class="card card-bf h-100">
-                            <img loading="lazy" decoding="async" src="{{ $img }}" style="height:200px;object-fit:cover;" alt="{{ $p->nama_produk }}">
+                            <img loading="lazy" decoding="async" src="{{ $img }}" style="height:200px;object-fit:contain;background:#f2f1ef;" alt="{{ $p->nama_produk }}">
                             <div class="card-body">
                                 <h6 class="font-head mb-1">{{ Str::limit($p->nama_produk, 30) }}</h6>
                                 <span class="price-tag">Rp {{ number_format($p->harga, 0, ',', '.') }}</span>
