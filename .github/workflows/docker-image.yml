@@ -83,8 +83,8 @@ jobs:
           cek "/login dilayani Next" "$(curl -s -o /dev/null -w '%{http_code}' $B/login)" 200
           cek "Header keamanan Next ada" "$(curl -sI $B/keranjang | grep -ci '^content-security-policy')" 1
           cek "/checkout tanpa sesi -> login (Next)" "$(curl -s -o /dev/null -w '%{http_code}' $B/checkout)" 307
-          cek "Alamat lama /booking -> /keranjang" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $B/booking | sed 's#http://[^/]*##')" "301 /keranjang"
-          cek "Alamat lama /auth/google/redirect -> /login" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $B/auth/google/redirect | sed 's#http://[^/]*##')" "301 /login"
+          cek "Alamat lama /booking -> /keranjang" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $B/booking | sed -E 's#^([0-9]+) https?://[^/]*#\1 #')" "301 /keranjang"
+          cek "Alamat lama /auth/google/redirect -> /login" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $B/auth/google/redirect | sed -E 's#^([0-9]+) https?://[^/]*#\1 #')" "301 /login"
           cek "/image tetap dari Apache" "$(curl -s -o /dev/null -w '%{http_code}' $B/image/logos/logo.png)" 200
           cek "Halaman pemeliharaan tersedia" "$(curl -s -o /dev/null -w '%{http_code}' $B/pemeliharaan.html)" 200
 
