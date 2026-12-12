@@ -12,7 +12,22 @@ WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --ignore-platform-req=php
 
-# Stage 3: Final runtime image
+# Stage 3: Build situs pelanggan Next.js (dijalankan di kontainer yang sama, lihat docker-entrypoint.sh).
+# Pakai bookworm-slim (glibc) agar binary node bisa disalin ke image PHP yang berbasis Debian bookworm.
+FROM node:22-bookworm-slim AS webbuild
+WORKDIR /app
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web/ ./
+ENV NEXT_TELEMETRY_DISABLED=1
+# Alamat publik dipakai saat build (halaman statis membaca API; daftar host gambar). Runtime diatur entrypoint.
+ARG API_BASE_URL=https://barbershop.seretia.link/api
+ENV API_BASE_URL=$API_BASE_URL
+ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID=
+ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
+RUN npm run build
+
+# Stage 4: Final runtime image
 # Dikunci ke 8.2.35 (patch PHP2Shell, CVE-2026-109618 & CVE-2026-109619).
 # Mengganti tag ini juga memaksa build menarik image dasar baru, tidak memakai
 # lapisan cache lama. Naikkan secara berkala (cek php.net / hub.docker.com).
@@ -24,6 +39,7 @@ RUN apt-get update && apt-get install -y \
     libjpeg-dev \
     libfreetype6-dev \
     libzip-dev \
+    libstdc++6 \
     unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo_mysql bcmath gd zip opcache
@@ -53,7 +69,7 @@ RUN { \
     } > /usr/local/etc/php/conf.d/opcache.ini
 
 # Enable Apache mod_rewrite for Laravel
-RUN a2enmod rewrite expires headers
+RUN a2enmod rewrite expires headers proxy proxy_http
 
 # Set ServerName global untuk menghilangkan warning AH00558
 # ("Could not reliably determine the server's fully qualified domain name").
@@ -65,6 +81,17 @@ WORKDIR /var/www/html
 
 # Copy application code
 COPY . .
+# Next.js: binary node + hasil build standalone (dijalankan entrypoint di 127.0.0.1:3000).
+# Sumber web/ ikut tersalin oleh "COPY . ." di atas tapi tidak dipakai, jadi dibuang.
+RUN rm -rf /var/www/html/web
+COPY --from=webbuild /usr/local/bin/node /usr/local/bin/node
+COPY --from=webbuild --chown=www-data:www-data /app/.next/standalone /opt/next/
+COPY --from=webbuild --chown=www-data:www-data /app/.next/static /opt/next/.next/static
+COPY --from=webbuild --chown=www-data:www-data /app/public /opt/next/public
+COPY --from=webbuild --chown=www-data:www-data /app/scripts /opt/next/scripts
+# Pemisahan jalur Apache -> Next (mode percobaan lewat cookie, lihat docker/apache-next.conf).
+COPY docker/apache-next.conf /etc/apache2/next-proxy.conf
+RUN sed -i 's#</VirtualHost>#    Include /etc/apache2/next-proxy.conf\n</VirtualHost>#' /etc/apache2/sites-available/000-default.conf
 # Copy built assets from Stage 1
 COPY --from=assets /app/public/build ./public/build
 # Copy vendors from Stage 2

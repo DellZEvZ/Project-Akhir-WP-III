@@ -45,6 +45,15 @@ fi
 # environment yang sudah lengkap (ini yang gagal kalau dijalankan saat build).
 composer dump-autoload --optimize --no-interaction
 
+# Next.js (situs pelanggan baru) berjalan di kontainer ini bila ikut di image. Rahasia revalidasi dibuat
+# otomatis tiap start dan dibagikan ke Laravel (sebelum config:cache) dan ke Next; tidak perlu diatur manual.
+NEXT_DIR=/opt/next
+if [ -f "$NEXT_DIR/server.js" ]; then
+    : "${NEXT_REVALIDATE_SECRET:=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')}"
+    export NEXT_REVALIDATE_SECRET
+    export NEXT_REVALIDATE_URL="${NEXT_REVALIDATE_URL:-http://127.0.0.1:3000/api/revalidate}"
+fi
+
 # Cache config, route, dan view untuk performa produksi.
 php artisan config:cache
 php artisan route:cache
@@ -75,6 +84,26 @@ if [ "$DB_READY" -eq 1 ]; then
 else
     echo "PERINGATAN: Database tidak dapat dijangkau setelah 30 detik."
     echo "Migration dilewati. Aplikasi tetap dijalankan, jalankan migrate manual jika perlu."
+fi
+
+# Jalankan Next.js di latar belakang (127.0.0.1:3000, hanya dijangkau Apache). Diulang bila berhenti.
+# Kegagalan Next tidak boleh menjatuhkan Laravel: Apache tetap jalan dan hanya mode percobaan yang terdampak.
+if [ -f "$NEXT_DIR/server.js" ]; then
+    SITUS="${NEXT_SITE_URL:-https://barbershop.seretia.link}"
+    (
+        cd "$NEXT_DIR"
+        export NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=127.0.0.1 HOME="$NEXT_DIR"
+        export API_BASE_URL=http://127.0.0.1/api IMAGE_BASE_URL="$SITUS"
+        export REVALIDATE_SECRET="$NEXT_REVALIDATE_SECRET"
+        export ALLOWED_ORIGINS="$(echo "$SITUS" | sed -E 's#^https?://##; s#/.*$##')"
+        ( sleep 40; su -m -s /bin/sh www-data -c 'node scripts/panaskan.mjs' ) > /dev/null 2>&1 &
+        while true; do
+            su -m -s /bin/sh www-data -c 'exec node server.js' || true
+            echo "Next.js berhenti, mulai ulang dalam 3 detik..."
+            sleep 3
+        done
+    ) > /var/log/next.log 2>&1 &
+    echo "Next.js dijalankan di latar belakang (log: /var/log/next.log)."
 fi
 
 # Lanjutkan ke command utama container (CMD di Dockerfile / docker-compose).

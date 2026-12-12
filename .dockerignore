@@ -9,4 +9,6 @@ storage/logs
 *.log
 .phpunit.result.cache
 database/seeders/backup
-web
+web/node_modules
+web/.next
+web/.env*

@@ -1,5 +1,19 @@
 # Deploy dan rollback Next.js (ringkas)
 
+## Cara yang dipakai: Next.js di dalam kontainer Laravel yang sama
+
+Keputusan 2026-12-12: Next.js ikut di image Laravel (`project-akhir-wp-ii`), sehingga **tidak perlu kontainer, compose, atau aturan proxy baru** dari pemilik server; Watchtower yang sudah ada memasang pembaruannya.
+
+- `docker-entrypoint.sh` menjalankan Next di `127.0.0.1:3000` (latar belakang, diulang bila berhenti); Apache tetap proses utama. Kegagalan Next tidak menjatuhkan Laravel.
+- `docker/apache-next.conf` memisahkan jalur: `/_next/*`, `/api/slot`, `/api/ongkir/*` selalu ke Next; halaman pelanggan (`/`, `/layanan`, `/produk`, `/barber`, `/galeri`, `/katalog`, `/login`, `/lupa-password`, `/akun`, `/keranjang`, `/checkout`, `/pembayaran/*`, `/struk/*`, `/sesi-berakhir`) ke Next **hanya** bila peramban membawa cookie `bf_next=1` atau env kontainer `BF_NEXT_ALL=1`. Selain itu tetap Laravel (`/backend/*`, `/api/*`, `/storage/*`, `/image/*`).
+- **Mode percobaan** (bawaan, pengunjung biasa tidak terpengaruh): buka `https://barbershop.seretia.link/uji-next-aktif` (cookie 12 jam), uji situs baru, lalu `/uji-next-mati`.
+- **Menjadikan Next bawaan untuk semua pengunjung:** set `BF_NEXT_ALL=1` di environment kontainer, atau ubah syarat di `docker/apache-next.conf` lalu push.
+- **Rahasia revalidasi** dibuat otomatis tiap start dan dibagikan ke Laravel dan Next; tidak perlu diatur. Alamat publik default `https://barbershop.seretia.link` (ubah dengan env `NEXT_SITE_URL`).
+- **Rollback:** `git revert` commit lalu push (Watchtower menarik image lama), atau cukup matikan mode percobaan. Tanpa cookie dan tanpa `BF_NEXT_ALL`, Next tidak pernah dilayani.
+- CI (`docker-image.yml`) membangun image, **menguji** Laravel dan Next hidup bersama, baru mendorong ke registry; uji gagal = image produksi tidak berubah.
+
+Bagian di bawah (kontainer Next terpisah) tetap berlaku bila suatu saat ingin memisahkannya.
+
 ## Tahap pengiriman (tiap tahap bisa berhenti di sini)
 
 1. **Laravel saja** (Fase 1, 2, dan penghubung revalidasi): gambar kecil, cache 6 jam, API baru, perbaikan celah checkout. Aman dikirim tanpa Next.js: `NEXT_REVALIDATE_URL` kosong berarti tidak ada panggilan keluar.

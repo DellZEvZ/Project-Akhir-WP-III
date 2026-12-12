@@ -4,6 +4,26 @@ import type { ApiResponse, Barber, Galeri, Layanan, Produk, SlotTerisi } from ".
 const BASE = process.env.API_BASE_URL ?? "http://localhost:8000/api";
 const TIMEOUT_MS = 10_000;
 
+// Bila Next dan Laravel berada di satu kontainer, Next memanggil Laravel lewat 127.0.0.1, sehingga URL gambar
+// yang dibuat Laravel (dari Host permintaan) berisi alamat internal itu. Ganti ke alamat publik agar bisa
+// dimuat oleh peramban dan /_next/image. Tanpa IMAGE_BASE_URL beda origin, tidak ada yang diubah.
+function asalDari(u?: string) {
+    try {
+        return u ? new URL(u).origin : "";
+    } catch {
+        return "";
+    }
+}
+const ASAL_INTERNAL = asalDari(process.env.API_BASE_URL);
+const ASAL_PUBLIK = asalDari(process.env.IMAGE_BASE_URL);
+export function perbaikiAsalGambar(teks: string): string {
+    if (!ASAL_INTERNAL || !ASAL_PUBLIK || ASAL_INTERNAL === ASAL_PUBLIK) return teks;
+    // JSON dari Laravel memakai "\/" untuk garis miring, jadi ganti kedua bentuk.
+    return teks
+        .replaceAll(ASAL_INTERNAL, ASAL_PUBLIK)
+        .replaceAll(ASAL_INTERNAL.replaceAll("/", "\\/"), ASAL_PUBLIK.replaceAll("/", "\\/"));
+}
+
 export class ApiError extends Error {
     constructor(
         public status: number,
@@ -54,8 +74,10 @@ export async function api<T>(path: string, opsi: Opsi = {}): Promise<ApiResponse
         throw new ApiError(0, "Server tidak dapat dihubungi. Coba lagi sebentar.");
     }
 
-    const json = (await res.json().catch(() => null)) as
-        (ApiResponse<T> & { errors?: Record<string, string[]>; code?: string }) | null;
+    const json = (await res
+        .text()
+        .then((t) => JSON.parse(perbaikiAsalGambar(t)))
+        .catch(() => null)) as (ApiResponse<T> & { errors?: Record<string, string[]>; code?: string }) | null;
     if (!res.ok || !json?.success) {
         throw new ApiError(res.status, json?.message ?? `Permintaan gagal (${res.status})`, json?.errors, json?.code);
     }

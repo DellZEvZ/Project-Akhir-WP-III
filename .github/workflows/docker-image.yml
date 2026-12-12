@@ -37,6 +37,58 @@ jobs:
             type=ref,event=branch
             latest
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Build dulu ke mesin runner (belum didorong) supaya bisa diuji. Kalau uji gagal, image di registry
+      # tidak berubah dan Watchtower tidak menarik apa pun.
+      - name: Build image untuk diuji
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          load: true
+          tags: pawp2-uji:ci
+          build-args: |
+            API_BASE_URL=${{ vars.API_BASE_URL || 'https://barbershop.seretia.link/api' }}
+            NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Uji image (Laravel dan Next.js hidup bersama)
+        run: |
+          set -u
+          docker run -d --name uji -p 8080:80 \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" -e APP_ENV=production -e APP_DEBUG=false \
+            -e DB_CONNECTION=mysql -e DB_HOST=127.0.0.1 -e DB_DATABASE=x -e DB_USERNAME=x -e DB_PASSWORD=x \
+            -e SESSION_DRIVER=file -e CACHE_STORE=file -e QUEUE_CONNECTION=sync \
+            pawp2-uji:ci
+          B=http://127.0.0.1:8080
+          gagal=0
+          cek() { if [ "$2" = "$3" ]; then echo "OK    $1"; else echo "GAGAL $1 (dapat: $2, harap: $3)"; gagal=1; fi; }
+
+          # Entrypoint menunggu database sampai ~30 detik sebelum Apache menyala.
+          for i in $(seq 1 60); do
+            curl -s -o /dev/null "$B/image/logos/logo.png" && break
+            sleep 3
+          done
+          sleep 8   # beri waktu Next.js menyala
+
+          cek "Apache melayani berkas statis" "$(curl -s -o /dev/null -w '%{http_code}' $B/image/logos/logo.png)" 200
+          cek "Laravel hidup (/backend/login)" "$(curl -s -o /dev/null -w '%{http_code}' $B/backend/login)" 200
+          cek "Next: /api/slot tanggal salah ditolak 422" "$(curl -s -o /dev/null -w '%{http_code}' "$B/api/slot?tanggal=bad")" 422
+          cek "Next: /api/ongkir/cari tanpa sesi 401" "$(curl -s -o /dev/null -w '%{http_code}' "$B/api/ongkir/cari?q=abc")" 401
+          cek "Cookie percobaan dipasang" "$(curl -si $B/uji-next-aktif | grep -ci '^set-cookie: bf_next=1')" 1
+          cek "Dengan cookie: /keranjang dilayani Next" "$(curl -s -o /dev/null -w '%{http_code}' -H 'Cookie: bf_next=1' $B/keranjang)" 200
+          cek "Dengan cookie: header keamanan Next ada" "$(curl -sI -H 'Cookie: bf_next=1' $B/keranjang | grep -ci '^content-security-policy')" 1
+          cek "Tanpa cookie: /keranjang BUKAN Next" "$(curl -sI $B/keranjang | grep -ci '^content-security-policy')" 0
+          cek "Dengan cookie: /image tetap dari Apache" "$(curl -s -o /dev/null -w '%{http_code}' -H 'Cookie: bf_next=1' $B/image/logos/logo.png)" 200
+
+          if [ "$gagal" -ne 0 ]; then
+            echo "=== log kontainer ==="; docker logs uji 2>&1 | tail -60
+            echo "=== log Next ==="; docker exec uji tail -40 /var/log/next.log || true
+            exit 1
+          fi
+
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
@@ -44,3 +96,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            API_BASE_URL=${{ vars.API_BASE_URL || 'https://barbershop.seretia.link/api' }}
+            NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+          cache-from: type=gha
