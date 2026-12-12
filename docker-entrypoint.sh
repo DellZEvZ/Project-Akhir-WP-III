@@ -5,7 +5,34 @@ set -e
 # di titik ini .env / environment variables produksi sudah ter-inject oleh
 # platform deploy, sehingga aman menjalankan command yang butuh APP_KEY & config.
 
+# ---- Percepat DNS ----
+# DNS bawaan Docker (127.0.0.11) di server ini menjawab sangat lambat: SETIAP penerjemahan nama host menunggu
+# ~4 detik (hasil diagnostik 2026-12-12), sehingga tiap koneksi baru ke database/Google/RajaOngkir kena 4 detik.
+# Solusi: terjemahkan host yang dipakai sekali (paralel), simpan di /etc/hosts, dan segarkan berkala.
+# Gagal tidak masalah: tanpa pin, perilakunya sama seperti sebelumnya.
+pin_dns() {
+    command -v getent >/dev/null 2>&1 || return 0
+    SITUS_HOST=$(echo "${NEXT_SITE_URL:-https://barbershop.seretia.link}" | sed -E 's#^https?://##; s#/.*$##')
+    DAFTAR="${DB_HOST:-} oauth2.googleapis.com www.googleapis.com accounts.google.com rajaongkir.komerce.id ${SITUS_HOST} ${PIN_DNS_EXTRA:-}"
+    TMP=$(mktemp -d) || return 0
+    PIDS=""
+    for h in $DAFTAR; do
+        case "$h" in ""|*[!A-Za-z0-9.-]*) continue ;; esac
+        ( ip=$(getent ahostsv4 "$h" 2>/dev/null | awk 'NR==1{print $1}'); [ -n "$ip" ] && echo "$ip $h #bf-pin" > "$TMP/$h" ) &
+        PIDS="$PIDS $!"
+    done
+    wait $PIDS 2>/dev/null || true
+    if ls "$TMP"/* >/dev/null 2>&1; then
+        { grep -v '#bf-pin$' /etc/hosts; cat "$TMP"/*; } > "$TMP.baru" 2>/dev/null \
+            && cat "$TMP.baru" > /etc/hosts 2>/dev/null || true
+    fi
+    rm -rf "$TMP" "$TMP.baru"
+}
+
 cd /var/www/html
+
+pin_dns
+( while true; do sleep 300; pin_dns; done ) > /dev/null 2>&1 &
 
 # Pastikan direktori runtime storage ada SEBELUM command apa pun yang meng-compile
 # view / meng-cache config. Subfolder framework di-exclude oleh .dockerignore
