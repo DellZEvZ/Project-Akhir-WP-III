@@ -78,6 +78,7 @@ jobs:
           cek "Next: /api/slot tanggal salah ditolak 422" "$(curl -s -o /dev/null -w '%{http_code}' "$B/api/slot?tanggal=bad")" 422
           cek "Next: /api/ongkir/cari tanpa sesi 401" "$(curl -s -o /dev/null -w '%{http_code}' "$B/api/ongkir/cari?q=abc")" 401
           cek "Cookie percobaan dipasang" "$(curl -si $B/uji-next-aktif | grep -ci '^set-cookie: bf_next=1')" 1
+          cek "Pengalihan cookie memakai https" "$(curl -si $B/uji-next-aktif | grep -ci '^location: https://')" 1
           cek "Dengan cookie: /keranjang dilayani Next" "$(curl -s -o /dev/null -w '%{http_code}' -H 'Cookie: bf_next=1' $B/keranjang)" 200
           cek "Dengan cookie: header keamanan Next ada" "$(curl -sI -H 'Cookie: bf_next=1' $B/keranjang | grep -ci '^content-security-policy')" 1
           cek "Tanpa cookie: /keranjang BUKAN Next" "$(curl -sI $B/keranjang | grep -ci '^content-security-policy')" 0
