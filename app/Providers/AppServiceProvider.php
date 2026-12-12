@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Http\Controllers\Api\CatalogApiController;
+use App\Http\Controllers\FrontController;
+use App\Support\NextRevalidator;
 use App\Models\Barber;
 use App\Models\Galeri;
 use App\Models\Kategori;
@@ -64,8 +66,13 @@ class AppServiceProvider extends ServiceProvider
         foreach ([Layanan::class, Produk::class, Barber::class, Galeri::class, Kategori::class] as $model) {
             // afterCommit: cache baru tidak boleh terisi ulang dengan data lama
             // sebelum transaksi selesai.
-            $model::saved(fn () => DB::afterCommit(fn () => CatalogApiController::forgetCache()));
-            $model::deleted(fn () => DB::afterCommit(fn () => CatalogApiController::forgetCache()));
+            $setelahUbah = function () use ($model) {
+                CatalogApiController::forgetCache();
+                FrontController::lupakan();
+                NextRevalidator::kirim(NextRevalidator::tagUntuk($model));
+            };
+            $model::saved(fn () => DB::afterCommit($setelahUbah));
+            $model::deleted(fn () => DB::afterCommit($setelahUbah));
         }
 
         // Register custom Blade directive for permission check

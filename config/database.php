@@ -60,6 +60,9 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                // Koneksi persisten (DB_PERSISTENT=true): membuka koneksi ke database yang jauh bisa
+                // memakan beberapa detik, jadi proses Apache memakai ulang koneksinya. Bawaan: mati.
+                PDO::ATTR_PERSISTENT => env('DB_PERSISTENT', false),
             ]) : [],
         ],
 

@@ -8,10 +8,40 @@ use App\Models\Layanan;
 use App\Models\Produk;
 use App\Models\Barber;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\Rule;
 
 class BookingApiController extends Controller
 {
+
+    /**
+     * Jam yang sudah terisi pada satu tanggal (opsional untuk satu barber).
+     * Logikanya sama dengan BookingController@slots (web). Publik: hanya jam, tanpa data pelanggan.
+     * Path memakai /booking-slots agar tidak bentrok dengan /booking/{id}.
+     */
+    public function slots(Request $request)
+    {
+        $data = $request->validate([
+            'tanggal'   => 'required|date_format:Y-m-d',
+            'barber_id' => 'nullable|integer',
+        ]);
+
+        $q = Order::where('jenis', 'booking')
+            ->whereIn('status', ['confirmed', 'done'])
+            ->whereDate('tanggal_booking', $data['tanggal']);
+
+        if (!empty($data['barber_id'])) {
+            $q->where('barber_id', $data['barber_id']);
+        }
+
+        $taken = $q->pluck('jam_booking')
+            ->map(fn ($j) => $j ? \Carbon\Carbon::parse($j)->format('H:i') : null)
+            ->filter()->unique()->values();
+
+        return response()->json(['success' => true, 'data' => ['taken' => $taken], 'message' => 'OK']);
+    }
+
     /**
      * Catat aktivitas dari konteks API mobile/customer dengan aman.
      *
@@ -76,52 +106,63 @@ class BookingApiController extends Controller
     {
         $request->validate([
             'layanan_ids'     => 'required|array|min:1',
-            'layanan_ids.*'   => 'integer|exists:layanans,id',
-            'barber_id'       => 'required|integer|exists:barbers,id',
+            // Hanya layanan dan barber yang aktif (sama seperti katalog dan versi web).
+            'layanan_ids.*'   => ['integer', Rule::exists('layanans', 'id')->where('status', 'aktif')],
+            'barber_id'       => ['required', 'integer', Rule::exists('barbers', 'id')->where('status', 'aktif')],
             'tanggal_booking' => 'required|date|after_or_equal:today',
             'jam_booking'     => 'required',
             'catatan'         => 'nullable|string|max:500',
         ]);
 
-        // Cegah tabrakan jadwal: barber yang sama tidak boleh dibooking dobel
-        // pada tanggal+jam yang sama. Barber lain tetap boleh jam yang sama.
-        $bentrok = Order::where('jenis', 'booking')
-            ->whereIn('status', ['confirmed', 'done'])
-            ->where('barber_id', $request->barber_id)
-            ->where('tanggal_booking', $request->tanggal_booking)
-            ->where('jam_booking', $request->jam_booking)
-            ->exists();
+        // Cegah tabrakan jadwal: barber yang sama tidak boleh dibooking dobel pada tanggal+jam yang
+        // sama. Barber lain tetap boleh jam yang sama. Baris barber dikunci selama pemeriksaan dan
+        // pembuatan, supaya dua permintaan bersamaan tidak sama-sama lolos pemeriksaan (balapan).
+        $order = DB::transaction(function () use ($request) {
+            Barber::whereKey($request->barber_id)->lockForUpdate()->first();
 
-        if ($bentrok) {
+            $bentrok = Order::where('jenis', 'booking')
+                ->whereIn('status', ['confirmed', 'done'])
+                ->where('barber_id', $request->barber_id)
+                ->where('tanggal_booking', $request->tanggal_booking)
+                ->where('jam_booking', $request->jam_booking)
+                ->exists();
+            if ($bentrok) {
+                return null;
+            }
+
+            $order = Order::create([
+                'customer_id'     => $request->user()->id,
+                'status'          => 'confirmed',
+                'jenis'           => 'booking',
+                'barber_id'       => $request->barber_id,
+                'tanggal_booking' => $request->tanggal_booking,
+                'jam_booking'     => $request->jam_booking,
+                'catatan'         => $request->catatan,
+                'total_harga'     => 0,
+            ]);
+
+            $total = 0;
+            foreach ($request->layanan_ids as $id) {
+                $l = Layanan::find($id);
+                $order->orderItems()->create([
+                    'layanan_id' => $l->id,
+                    'qty'        => 1,
+                    'harga'      => $l->harga,
+                ]);
+                $total += $l->harga;
+            }
+            $order->update(['total_harga' => $total]);
+
+            return $order;
+        });
+
+        if (!$order) {
             $barberNama = Barber::find($request->barber_id)->nama ?? 'Barber ini';
             return response()->json([
                 'success' => false,
                 'message' => "{$barberNama} sudah dibooking pada jam {$request->jam_booking} tanggal {$request->tanggal_booking}. Silakan pilih jam lain atau barber lain.",
             ], 422);
         }
-
-        $order = Order::create([
-            'customer_id'     => $request->user()->id,
-            'status'          => 'confirmed',
-            'jenis'           => 'booking',
-            'barber_id'       => $request->barber_id,
-            'tanggal_booking' => $request->tanggal_booking,
-            'jam_booking'     => $request->jam_booking,
-            'catatan'         => $request->catatan,
-            'total_harga'     => 0,
-        ]);
-
-        $total = 0;
-        foreach ($request->layanan_ids as $id) {
-            $l = Layanan::find($id);
-            $order->orderItems()->create([
-                'layanan_id' => $l->id,
-                'qty'        => 1,
-                'harga'      => $l->harga,
-            ]);
-            $total += $l->harga;
-        }
-        $order->update(['total_harga' => $total]);
 
         $this->logCustomerActivity('create', 'Mobile Booking Created', $order);
 
@@ -141,7 +182,7 @@ class BookingApiController extends Controller
     {
         $request->validate([
             'items'              => 'required|array|min:1',
-            'items.*.produk_id'  => 'required|integer|exists:produk,id',
+            'items.*.produk_id'  => ['required', 'integer', Rule::exists('produk', 'id')->where('status', 1)],
             'items.*.qty'        => 'required|integer|min:1',
             'alamat_kirim'       => 'required|string|max:500',
             'kota_tujuan_id'     => 'required|string',
@@ -154,35 +195,76 @@ class BookingApiController extends Controller
             'catatan'            => 'nullable|string|max:500',
         ]);
 
-        $order = Order::create([
-            'customer_id'       => $request->user()->id,
-            'status'            => 'confirmed',
-            'jenis'             => 'produk',
-            'alamat_kirim'      => $request->alamat_kirim,
-            'kota_tujuan_id'    => $request->kota_tujuan_id,
-            'kota_tujuan_label' => $request->kota_tujuan_label,
-            'kurir'             => strtoupper($request->kurir),
-            'layanan_ongkir'    => $request->layanan_ongkir,
-            'biaya_ongkir'      => $request->biaya_ongkir,
-            'estimasi_ongkir'   => $request->estimasi_ongkir,
-            'total_berat'       => $request->total_berat,
-            'catatan'           => $request->catatan,
-            'total_harga'       => 0,
-        ]);
-
-        $total = 0;
+        // Gabungkan item ganda (produk yang sama) agar pemeriksaan stok akurat.
+        $qtyPerProduk = [];
         foreach ($request->items as $item) {
-            $p = Produk::find($item['produk_id']);
-            if (!$p) continue;
-
-            $order->orderItems()->create([
-                'produk_id' => $p->id,
-                'qty'       => $item['qty'],
-                'harga'     => $p->harga,
-            ]);
-            $total += $p->harga * $item['qty'];
+            $qtyPerProduk[$item['produk_id']] = ($qtyPerProduk[$item['produk_id']] ?? 0) + (int) $item['qty'];
         }
-        $order->update(['total_harga' => $total]);
+
+        // Berat dihitung server dari data produk, bukan dari kiriman klien.
+        $produkRows = Produk::whereIn('id', array_keys($qtyPerProduk))->get()->keyBy('id');
+        $beratServer = 0;
+        foreach ($qtyPerProduk as $pid => $qty) {
+            $beratServer += (float) ($produkRows[$pid]->berat ?? 0) * $qty;
+        }
+        $beratServer = max(1, (int) ceil($beratServer));
+
+        // Ongkir dihitung ulang di server; nilai kiriman klien tidak dipercaya.
+        $ongkir = $this->hitungOngkirServer($request->kota_tujuan_id, $beratServer, $request->kurir, $request->layanan_ongkir);
+        if ($ongkir === null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Ongkos kirim tidak dapat diverifikasi. Pilih ulang kurir dan layanan, lalu coba lagi.',
+            ], 422);
+        }
+
+        try {
+            $order = DB::transaction(function () use ($request, $qtyPerProduk, $beratServer, $ongkir) {
+                // Kunci baris produk agar dua checkout bersamaan tidak membuat stok minus.
+                $produk = Produk::whereIn('id', array_keys($qtyPerProduk))->lockForUpdate()->get()->keyBy('id');
+
+                foreach ($qtyPerProduk as $pid => $qty) {
+                    $p = $produk[$pid] ?? null;
+                    if (!$p || $p->stok < $qty) {
+                        throw new \RuntimeException('Stok ' . ($p->nama_produk ?? 'produk') . ' tidak mencukupi (tersisa ' . ($p->stok ?? 0) . ').');
+                    }
+                }
+
+                $order = Order::create([
+                    'customer_id'       => $request->user()->id,
+                    'status'            => 'confirmed',
+                    'jenis'             => 'produk',
+                    'alamat_kirim'      => $request->alamat_kirim,
+                    'kota_tujuan_id'    => $request->kota_tujuan_id,
+                    'kota_tujuan_label' => $request->kota_tujuan_label,
+                    'kurir'             => strtoupper($request->kurir),
+                    'layanan_ongkir'    => $request->layanan_ongkir,
+                    'biaya_ongkir'      => $ongkir['biaya'],
+                    'estimasi_ongkir'   => $ongkir['estimasi'] ?? $request->estimasi_ongkir,
+                    'total_berat'       => $beratServer,
+                    'catatan'           => $request->catatan,
+                    'total_harga'       => 0,
+                ]);
+
+                $total = 0;
+                foreach ($qtyPerProduk as $pid => $qty) {
+                    $p = $produk[$pid];
+                    $order->orderItems()->create(['produk_id' => $p->id, 'qty' => $qty, 'harga' => $p->harga]);
+                    $p->decrement('stok', $qty);
+                    $total += $p->harga * $qty;
+                }
+                $order->update(['total_harga' => $total]);
+
+                return $order;
+            });
+        } catch (\RuntimeException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+
+        // Stok berubah lewat query langsung (tanpa event model): hapus cache katalog secara manual.
+        \App\Http\Controllers\Api\CatalogApiController::forgetCache();
+        \App\Http\Controllers\FrontController::lupakan();
+        \App\Support\NextRevalidator::kirim(['produk']);
 
         $this->logCustomerActivity('create', 'Mobile Product Order Created', $order);
 
@@ -237,23 +319,6 @@ class BookingApiController extends Controller
         $tanggal  = $request->input('tanggal_booking', $order->tanggal_booking?->toDateString());
         $jam      = $request->input('jam_booking', $order->jam_booking);
 
-        // Bentrok jadwal, mengabaikan booking ini sendiri.
-        $bentrok = Order::where('jenis', 'booking')
-            ->whereIn('status', ['confirmed', 'done'])
-            ->where('id', '!=', $order->id)
-            ->where('barber_id', $barberId)
-            ->where('tanggal_booking', $tanggal)
-            ->where('jam_booking', $jam)
-            ->exists();
-
-        if ($bentrok) {
-            $barberNama = Barber::find($barberId)->nama ?? 'Barber ini';
-            return response()->json([
-                'success' => false,
-                'message' => "{$barberNama} sudah dibooking pada jam {$jam} tanggal {$tanggal}. Silakan pilih jam lain atau barber lain.",
-            ], 422);
-        }
-
         $sebelum = [
             'barber_id'       => $order->barber_id,
             'tanggal_booking' => $order->tanggal_booking?->toDateString(),
@@ -261,12 +326,39 @@ class BookingApiController extends Controller
             'catatan'         => $order->catatan,
         ];
 
-        $order->update([
-            'barber_id'       => $barberId,
-            'tanggal_booking' => $tanggal,
-            'jam_booking'     => $jam,
-            'catatan'         => $request->has('catatan') ? $request->catatan : $order->catatan,
-        ]);
+        // Bentrok jadwal (mengabaikan booking ini sendiri), diperiksa dan disimpan dalam satu
+        // transaksi dengan baris barber terkunci agar tidak ada balapan antar permintaan.
+        $berhasil = DB::transaction(function () use ($request, $order, $barberId, $tanggal, $jam) {
+            Barber::whereKey($barberId)->lockForUpdate()->first();
+
+            $bentrok = Order::where('jenis', 'booking')
+                ->whereIn('status', ['confirmed', 'done'])
+                ->where('id', '!=', $order->id)
+                ->where('barber_id', $barberId)
+                ->where('tanggal_booking', $tanggal)
+                ->where('jam_booking', $jam)
+                ->exists();
+            if ($bentrok) {
+                return false;
+            }
+
+            $order->update([
+                'barber_id'       => $barberId,
+                'tanggal_booking' => $tanggal,
+                'jam_booking'     => $jam,
+                'catatan'         => $request->has('catatan') ? $request->catatan : $order->catatan,
+            ]);
+
+            return true;
+        });
+
+        if (!$berhasil) {
+            $barberNama = Barber::find($barberId)->nama ?? 'Barber ini';
+            return response()->json([
+                'success' => false,
+                'message' => "{$barberNama} sudah dibooking pada jam {$jam} tanggal {$tanggal}. Silakan pilih jam lain atau barber lain.",
+            ], 422);
+        }
 
         $this->logCustomerActivity('update', 'Mobile Booking Updated', $order, [
             'sebelum' => $sebelum,
@@ -323,6 +415,12 @@ class BookingApiController extends Controller
         $order = Order::where('customer_id', $request->user()->id)->find($id);
         if (!$order) {
             return response()->json(['success' => false, 'message' => 'Booking tidak ditemukan'], 404);
+        }
+        if (!in_array($order->status, ['pending', 'confirmed'], true)) {
+            return response()->json(['success' => false, 'message' => "Pesanan berstatus {$order->status_label} tidak bisa dibayar"], 422);
+        }
+        if ($order->status_bayar === 'lunas') {
+            return response()->json(['success' => false, 'message' => 'Pesanan ini sudah dibayar'], 422);
         }
 
         if ($request->metode_bayar === 'cash') {
@@ -409,8 +507,45 @@ class BookingApiController extends Controller
         ]);
 
         $body = $response->json();
+        $opsi = $body['data'] ?? [];
 
-        return response()->json(['success' => true, 'data' => $body['data'] ?? []]);
+        // Layanan kargo JNE (JTR, JTR<130, JTR>130, JTR>200) punya tarif minimum untuk barang puluhan
+        // kilogram, jadi untuk paket kecil (< 10 kg) hanya menampilkan harga yang menyesatkan.
+        if ((float) $request->input('weight') < 10000) {
+            $opsi = array_values(array_filter($opsi, fn ($o) => !preg_match('/^JTR/i', (string) ($o['service'] ?? ''))));
+        }
+
+        return response()->json(['success' => true, 'data' => $opsi]);
+    }
+
+    /**
+     * Hitung ulang ongkir lewat RajaOngkir dan kembalikan ['biaya'=>int,'estimasi'=>?string]
+     * untuk kurir+layanan yang dipilih. null bila tidak bisa diverifikasi.
+     */
+    private function hitungOngkirServer($tujuan, int $berat, string $kurir, string $layanan): ?array
+    {
+        try {
+            $res = Http::asForm()->timeout(10)->connectTimeout(5)->withHeaders([
+                'key' => config('services.rajaongkir.api_key'),
+            ])->post(config('services.rajaongkir.base_url') . '/calculate/domestic-cost', [
+                'origin'      => config('services.rajaongkir.origin'),
+                'destination' => $tujuan,
+                'weight'      => $berat,
+                'courier'     => strtolower($kurir),
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+            return null;
+        }
+
+        foreach (($res->json('data') ?? []) as $opsi) {
+            if (strcasecmp((string) ($opsi['service'] ?? ''), $layanan) === 0
+                && (!isset($opsi['code']) || strcasecmp((string) $opsi['code'], $kurir) === 0)) {
+                return ['biaya' => (int) ($opsi['cost'] ?? 0), 'estimasi' => $opsi['etd'] ?? null];
+            }
+        }
+
+        return null;
     }
 
     private function format(Order $o): array
@@ -426,6 +561,7 @@ class BookingApiController extends Controller
             'kanal_bayar'        => $o->kanal_bayar,
             'no_ref'             => $o->no_ref,
             'dibayar_pada'       => $o->dibayar_pada?->format('d M Y H:i'),
+            'dibuat_pada'        => $o->created_at?->format('d M Y H:i'),
             'tanggal_booking'    => $o->tanggal_booking?->toDateString(),
             'jam_booking'        => $o->jam_booking ? \Carbon\Carbon::parse($o->jam_booking)->format('H:i') : null,
             'barber'             => $o->barber ? ['id' => $o->barber->id, 'nama' => $o->barber->nama] : null,

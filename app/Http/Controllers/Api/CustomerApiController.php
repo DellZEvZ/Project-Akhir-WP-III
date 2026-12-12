@@ -392,6 +392,8 @@ class CustomerApiController extends Controller
             'no_hp'  => $c->no_hp,
             'alamat' => $c->alamat,
             'must_change_password' => (bool) $c->must_change_password,
+            // false = akun dibuat lewat Google dan belum punya password (ganti password menjadi "buat password").
+            'punya_password' => !empty($c->password),
         ];
     }
 }

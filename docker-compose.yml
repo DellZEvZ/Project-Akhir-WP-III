@@ -28,6 +28,8 @@ services:
       DB_DATABASE: ${DB_DATABASE}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
+      # Koneksi database persisten (lihat docs/performa). Aktifkan setelah diuji di server: true.
+      DB_PERSISTENT: ${DB_PERSISTENT:-false}
 
       # Session & cache memakai disk LOKAL container, bukan database.
       # Alasan: database berada di server terpisah dengan latensi tinggi

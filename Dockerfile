@@ -53,7 +53,7 @@ RUN { \
     } > /usr/local/etc/php/conf.d/opcache.ini
 
 # Enable Apache mod_rewrite for Laravel
-RUN a2enmod rewrite
+RUN a2enmod rewrite expires headers
 
 # Set ServerName global untuk menghilangkan warning AH00558
 # ("Could not reliably determine the server's fully qualified domain name").

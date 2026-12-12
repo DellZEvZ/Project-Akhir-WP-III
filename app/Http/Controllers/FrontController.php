@@ -12,20 +12,45 @@ use App\Models\Kategori;
 
 class FrontController extends Controller
 {
+    /** Umur cache halaman publik (detik). Penghapusan saat data berubah ditangani lewat versi (lihat lupakan()). */
+    private const CACHE_TTL = 21600; // 6 jam
+
+    /** Key penyimpan nomor versi cache halaman publik. */
+    private const KEY_VERSI = 'front:versi';
+
     /**
-     * Cache data katalog publik selama 10 menit.
+     * Cache data katalog publik selama 6 jam.
      *
-     * Database berada di server terpisah dengan latensi ~1 detik per query,
-     * sehingga tiap query menyumbang beberapa detik pada waktu muat halaman.
-     * Data katalog jarang berubah, jadi aman di-cache. Perubahan dari panel
-     * admin tampil paling lambat 10 menit (atau setelah `php artisan cache:clear`).
+     * Database berada di server terpisah dan koneksinya lambat: permintaan yang
+     * harus membuka koneksi ke database bisa memakan 4-6 detik (hasil ukur Fase 0,
+     * docs/performa/sebelum/RINGKASAN.md), sedangkan halaman yang cache-nya terisi
+     * dilayani kurang dari 1 detik. Karena itu umur cache dibuat panjang.
+     *
+     * Data tidak menjadi usang: saat Layanan/Produk/Barber/Galeri/Kategori berubah,
+     * AppServiceProvider memanggil lupakan() yang menaikkan nomor versi, sehingga
+     * semua key lama otomatis tidak terpakai (file store tidak mendukung hapus per pola).
      *
      * Hanya dipakai untuk tampilan default; hasil pencarian/filter TIDAK
      * di-cache karena kombinasinya banyak dan jarang berulang.
      */
     private function ingat(string $key, \Closure $fn)
     {
-        return Cache::remember($key, now()->addMinutes(10), $fn);
+        $versi = (int) Cache::get(self::KEY_VERSI, 1);
+
+        return Cache::remember("front:v{$versi}:{$key}", now()->addSeconds(self::CACHE_TTL), $fn);
+    }
+
+    /**
+     * Buat seluruh cache halaman publik usang (dipanggil saat data katalog berubah).
+     * Kegagalan cache tidak boleh menggagalkan penyimpanan data di panel admin.
+     */
+    public static function lupakan(): void
+    {
+        try {
+            Cache::forever(self::KEY_VERSI, (int) Cache::get(self::KEY_VERSI, 1) + 1);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     // Homepage

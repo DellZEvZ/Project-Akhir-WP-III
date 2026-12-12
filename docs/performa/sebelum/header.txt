@@ -1,0 +1,37 @@
+== header (cache, kompresi, server)
+--- /
+HTTP/1.1 200 OK
+Server: cloudflare
+X-Powered-By: takumi
+Cache-Control: no-cache, private
+Vary: Accept-Encoding
+cf-cache-status: DYNAMIC
+Content-Encoding: br
+alt-svc: h3=":443"; ma=86400
+--- /produk
+HTTP/1.1 200 OK
+Server: cloudflare
+X-Powered-By: takumi
+Cache-Control: no-cache, private
+Vary: Accept-Encoding
+cf-cache-status: DYNAMIC
+Content-Encoding: br
+alt-svc: h3=":443"; ma=86400
+--- /api/produk
+HTTP/1.1 200 OK
+Server: cloudflare
+X-Powered-By: takumi
+Cache-Control: no-cache, private
+cf-cache-status: DYNAMIC
+Content-Encoding: br
+alt-svc: h3=":443"; ma=86400
+--- /robots.txt
+HTTP/1.1 200 OK
+Content-Length: 24
+Server: cloudflare
+X-Powered-By: takumi
+etag: "18-662163594a300"
+Age: 84
+Cache-Control: max-age=2678400
+cf-cache-status: HIT
+alt-svc: h3=":443"; ma=86400

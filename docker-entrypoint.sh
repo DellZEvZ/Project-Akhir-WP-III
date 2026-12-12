@@ -67,6 +67,11 @@ done
 if [ "$DB_READY" -eq 1 ]; then
     echo "Database siap, menjalankan migration..."
     php artisan migrate --force
+
+    # Panaskan cache halaman/API publik di latar belakang (sebagai www-data supaya berkas cache
+    # bisa ditulis ulang oleh Apache). Pengunjung pertama jadi tidak menunggu database (4-6 detik).
+    # Gagal tidak masalah: cache akan terisi saat ada pengunjung.
+    ( su -s /bin/sh -c 'php artisan katalog:panaskan' www-data > /dev/null 2>&1 & )
 else
     echo "PERINGATAN: Database tidak dapat dijangkau setelah 30 detik."
     echo "Migration dilewati. Aplikasi tetap dijalankan, jalankan migrate manual jika perlu."

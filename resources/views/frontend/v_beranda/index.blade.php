@@ -1,15 +1,20 @@
 @extends('frontend.v_layouts.app')
 @section('title', 'Barbershop Modern')
 
+@push('styles')
+{{-- Gambar hero pertama adalah elemen terbesar di layar: minta diunduh lebih awal --}}
+<link rel="preload" as="image" href="{{ asset('image/Assets/hero-slide-1.jpg') }}" fetchpriority="high">
+@endpush
+
 @section('content')
 <!-- HERO -->
 <section class="hero text-center">
     <div class="hero-slides">
         <div class="hero-slide" style="background-image:url('{{ asset('image/Assets/hero-slide-1.jpg') }}')"></div>
-        <div class="hero-slide" style="background-image:url('{{ asset('image/Assets/hero-slide-2.jpg') }}')"></div>
-        <div class="hero-slide" style="background-image:url('{{ asset('image/Assets/hero-slide-3.jpg') }}')"></div>
-        <div class="hero-slide" style="background-image:url('{{ asset('image/Assets/hero-slide-4.jpg') }}')"></div>
-        <div class="hero-slide" style="background-image:url('{{ asset('image/Assets/hero-slide-5.jpg') }}')"></div>
+        <div class="hero-slide" data-bg="{{ asset('image/Assets/hero-slide-2.jpg') }}"></div>
+        <div class="hero-slide" data-bg="{{ asset('image/Assets/hero-slide-3.jpg') }}"></div>
+        <div class="hero-slide" data-bg="{{ asset('image/Assets/hero-slide-4.jpg') }}"></div>
+        <div class="hero-slide" data-bg="{{ asset('image/Assets/hero-slide-5.jpg') }}"></div>
     </div>
     <div class="container">
         <p class="text-gold text-uppercase font-head mb-2" style="letter-spacing:3px;">Selamat datang di Barber Flow</p>
@@ -21,7 +26,7 @@
 </section>
 
 <!-- LAYANAN UNGGULAN -->
-<section class="py-5 section-bg" style="background-image:url('{{ asset('image/Assets/section-layanan-bg.jpg') }}')">
+<section class="py-5 section-bg" data-bg="{{ asset('image/Assets/section-layanan-bg.jpg') }}">
     <div class="container">
         <div class="text-center mb-5">
             <h2 class="section-title font-head">LAYANAN KAMI</h2>
@@ -95,7 +100,7 @@
 
 <!-- GALERI -->
 @if ($galeris->count())
-<section class="py-5 section-bg" style="background-image:url('{{ asset('image/Assets/section-galeri-bg.jpg') }}')">
+<section class="py-5 section-bg" data-bg="{{ asset('image/Assets/section-galeri-bg.jpg') }}">
     <div class="container">
         <div class="text-center mb-5">
             <h2 class="section-title font-head">GALERI</h2>
@@ -123,7 +128,7 @@
 
 <!-- PRODUK -->
 @if ($produkUnggulan->count())
-<section class="py-5 section-bg" style="background-image:url('{{ asset('image/Assets/section-produk-bg.jpg') }}')">
+<section class="py-5 section-bg" data-bg="{{ asset('image/Assets/section-produk-bg.jpg') }}">
     <div class="container">
         <div class="text-center mb-5">
             <h2 class="section-title font-head">PRODUK PERAWATAN</h2>
@@ -153,7 +158,7 @@
 @endif
 
 <!-- CTA -->
-<section class="page-header text-center" style="background-image:url('{{ asset('image/Assets/header-home-cta.jpg') }}')">
+<section class="page-header text-center" data-bg="{{ asset('image/Assets/header-home-cta.jpg') }}">
     <div class="container">
         <h2 class="font-head mb-3">SIAP TAMPIL LEBIH RAPI?</h2>
         <p class="lead mb-4">Booking layanan favoritmu sekarang dan rasakan pengalaman grooming premium.</p>
@@ -161,3 +166,23 @@
     </div>
 </section>
 @endsection
+
+@push('scripts')
+<script>
+// Latar di bawah layar (slide hero 2-5 dan section) dimuat hanya saat dibutuhkan.
+(function () {
+  var els = document.querySelectorAll('[data-bg]');
+  function muat(el) { el.style.backgroundImage = "url('" + el.getAttribute('data-bg') + "')"; el.removeAttribute('data-bg'); }
+  function semua() { els.forEach(function (el) { if (el.hasAttribute('data-bg')) muat(el); }); }
+  // Slide hero bergantian otomatis, jadi dimuat sesudah halaman selesai agar tidak menghambat render awal.
+  document.querySelectorAll('.hero-slide[data-bg]').forEach(function (el) {
+    window.addEventListener('load', function () { setTimeout(function () { muat(el); }, 800); });
+  });
+  if (!('IntersectionObserver' in window)) { window.addEventListener('load', semua); return; }
+  var io = new IntersectionObserver(function (list) {
+    list.forEach(function (e) { if (e.isIntersecting) { muat(e.target); io.unobserve(e.target); } });
+  }, { rootMargin: '400px 0px' });
+  els.forEach(function (el) { if (!el.classList.contains('hero-slide')) io.observe(el); });
+})();
+</script>
+@endpush

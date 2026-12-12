@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Cache;
 
 class CatalogApiController extends Controller
 {
-    /** Lama cache katalog publik (detik). */
-    private const CACHE_TTL = 300;
+    /** Lama cache katalog publik (detik): 6 jam. Dihapus langsung saat data berubah (forgetCache). */
+    private const CACHE_TTL = 21600;
 
     /** Key cache daftar katalog (dihapus saat data berubah). */
     private const CACHE_KEYS = ['layanan', 'produk', 'barber', 'galeri'];
@@ -98,6 +98,38 @@ class CatalogApiController extends Controller
         return $this->absoluteUrl($this->imgPath($folder, $foto));
     }
 
+    /**
+     * Pagination dan filter opsional di atas daftar yang sudah di-cache.
+     * Tanpa parameter, balasan identik dengan sebelumnya (kompatibel dengan aplikasi Flutter).
+     * Parameter: kategori (nama, hanya produk), per_page (1-100), page (>=1).
+     * Bila per_page diisi, balasan memuat 'meta' {page, per_page, total, last_page}.
+     */
+    private function paged(Request $request, $rows, ?string $filterKey = null)
+    {
+        $rows = collect($rows);
+
+        if ($filterKey && $request->filled($filterKey)) {
+            $nilai = mb_strtolower((string) $request->input($filterKey));
+            $rows = $rows->filter(fn ($r) => mb_strtolower((string) ($r[$filterKey] ?? '')) === $nilai)->values();
+        }
+
+        if (!$request->filled('per_page')) {
+            return $this->ok($rows->values());
+        }
+
+        $perPage = max(1, min(100, (int) $request->input('per_page')));
+        $total   = $rows->count();
+        $last    = max(1, (int) ceil($total / $perPage));
+        $page    = max(1, min($last, (int) $request->input('page', 1)));
+
+        return response()->json([
+            'success' => true,
+            'data'    => $rows->slice(($page - 1) * $perPage, $perPage)->values(),
+            'message' => 'OK',
+            'meta'    => ['page' => $page, 'per_page' => $perPage, 'total' => $total, 'last_page' => $last],
+        ]);
+    }
+
     public function layanan(Request $request)
     {
         $data = $this->cached($request, 'layanan', function () use ($request) {
@@ -116,7 +148,7 @@ class CatalogApiController extends Controller
             ])->all();
         });
 
-        return $this->ok($data);
+        return $this->paged($request, $data);
     }
 
     public function layananShow($id)
@@ -156,7 +188,7 @@ class CatalogApiController extends Controller
             ])->all();
         });
 
-        return $this->ok($data);
+        return $this->paged($request, $data, 'kategori');
     }
 
     public function produkShow($id)

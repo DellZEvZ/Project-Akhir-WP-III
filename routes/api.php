@@ -13,6 +13,8 @@ Route::get('/produk',       [CatalogApiController::class, 'produk']);
 Route::get('/produk/{id}',  [CatalogApiController::class, 'produkShow']);
 Route::get('/barber',       [CatalogApiController::class, 'barber']);
 Route::get('/galeri',       [CatalogApiController::class, 'galeri']);
+// Jam yang sudah penuh pada tanggal tertentu (untuk form booking web/app). Hanya jam, tanpa data pelanggan.
+Route::get('/booking-slots', [BookingApiController::class, 'slots'])->middleware('throttle:60,1');
 
 // Auth customer
 Route::middleware('throttle:auth-api')->group(function () {
