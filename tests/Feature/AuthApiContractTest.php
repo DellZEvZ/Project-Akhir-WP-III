@@ -5,6 +5,7 @@
 use App\Models\Customer;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
 uses(DatabaseTransactions::class);
 
@@ -57,4 +58,18 @@ it('me dan logout bekerja dengan token Bearer', function () {
 
     $this->withHeader('Authorization', "Bearer $token")->postJson('/api/logout')->assertOk();
     expect(Customer::where('email', $email)->first()->tokens()->count())->toBe(0);
+});
+
+it('login Google menjelaskan alasan penolakan token', function () {
+    config(['services.google.client_id' => 'client-kita']);
+
+    Http::fake(['oauth2.googleapis.com/*' => Http::sequence()
+        ->push(['aud' => 'client-lain', 'iss' => 'accounts.google.com', 'email_verified' => 'true', 'sub' => '1', 'email' => 'a@b.c'])
+        ->push(['error' => 'invalid_token'], 400)]);
+
+    $this->postJson('/api/login/google', ['id_token' => 'x'])
+        ->assertStatus(422)->assertJsonPath('errors.id_token.0', 'Token Google bukan untuk situs ini (client ID tidak cocok).');
+
+    $this->postJson('/api/login/google', ['id_token' => 'x'])
+        ->assertStatus(422)->assertJsonPath('errors.id_token.0', 'Google menolak token (kode 400).');
 });

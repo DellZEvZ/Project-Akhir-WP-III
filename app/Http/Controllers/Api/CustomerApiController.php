@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 
@@ -133,16 +134,23 @@ class CustomerApiController extends Controller
             env('GOOGLE_ANDROID_CLIENT_ID'),
         ]);
 
-        if (
-            !$res->ok()
-            || !in_array($info['aud'] ?? null, $allowedAud, true)
-            || !in_array($info['iss'] ?? null, ['accounts.google.com', 'https://accounts.google.com'], true)
-            || ($info['email_verified'] ?? 'false') !== 'true'
-            || empty($info['sub']) || empty($info['email'])
-        ) {
-            throw ValidationException::withMessages([
-                'id_token' => ['Token Google tidak valid.'],
-            ]);
+        // Alasan penolakan dibedakan agar penyebabnya bisa dilacak (tidak membuka data rahasia).
+        $alasan = null;
+        if (!$res->ok()) {
+            $alasan = 'Google menolak token (kode ' . $res->status() . ').';
+            Log::warning('Login Google: tokeninfo gagal', ['status' => $res->status(), 'galat' => $info['error_description'] ?? $info['error'] ?? null]);
+        } elseif (!in_array($info['aud'] ?? null, $allowedAud, true)) {
+            $alasan = 'Token Google bukan untuk situs ini (client ID tidak cocok).';
+            Log::warning('Login Google: audience tidak cocok', ['aud' => $info['aud'] ?? null]);
+        } elseif (!in_array($info['iss'] ?? null, ['accounts.google.com', 'https://accounts.google.com'], true)) {
+            $alasan = 'Penerbit token Google tidak dikenali.';
+        } elseif (($info['email_verified'] ?? 'false') !== 'true') {
+            $alasan = 'Email Google belum terverifikasi.';
+        } elseif (empty($info['sub']) || empty($info['email'])) {
+            $alasan = 'Token Google tidak memuat email.';
+        }
+        if ($alasan) {
+            throw ValidationException::withMessages(['id_token' => [$alasan]]);
         }
 
         // Cocokkan google_id, lalu email (menautkan akun yang dibuat lewat

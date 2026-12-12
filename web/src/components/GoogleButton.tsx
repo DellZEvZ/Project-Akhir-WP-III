@@ -31,8 +31,17 @@ export default function GoogleButton({ next }: { next: string }) {
             window.google?.accounts.id.initialize({
                 client_id: CLIENT_ID,
                 callback: async ({ credential }) => {
-                    const hasil = await loginGoogle(credential, next);
-                    if (hasil?.galat) setGalat(hasil.galat);
+                    setGalat(undefined);
+                    try {
+                        const hasil = await loginGoogle(credential, next);
+                        // Galat validasi Laravel masuk ke "kolom"; tanpa ini penolakan token tidak terlihat sama sekali.
+                        const pesan = hasil?.galat ?? Object.values(hasil?.kolom ?? {})[0];
+                        if (pesan) setGalat(pesan);
+                    } catch (e) {
+                        // Pengalihan sukses dilempar sebagai galat khusus Next; biarkan lewat.
+                        if (e && typeof e === "object" && "digest" in e) throw e;
+                        setGalat("Login Google gagal diproses. Muat ulang halaman lalu coba lagi.");
+                    }
                 },
             });
             window.google?.accounts.id.renderButton(el, {
