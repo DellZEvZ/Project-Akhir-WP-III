@@ -17,7 +17,7 @@ class BookingApiController extends Controller
 
     /**
      * Jam yang sudah terisi pada satu tanggal (opsional untuk satu barber).
-     * Logikanya sama dengan BookingController@slots (web). Publik: hanya jam, tanpa data pelanggan.
+     * Dipakai situs Next.js dan aplikasi mobile. Publik: hanya jam, tanpa data pelanggan.
      * Path memakai /booking-slots agar tidak bentrok dengan /booking/{id}.
      */
     public function slots(Request $request)
@@ -263,7 +263,6 @@ class BookingApiController extends Controller
 
         // Stok berubah lewat query langsung (tanpa event model): hapus cache katalog secara manual.
         \App\Http\Controllers\Api\CatalogApiController::forgetCache();
-        \App\Http\Controllers\FrontController::lupakan();
         \App\Support\NextRevalidator::kirim(['produk']);
 
         $this->logCustomerActivity('create', 'Mobile Product Order Created', $order);

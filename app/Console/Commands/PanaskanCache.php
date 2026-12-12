@@ -9,7 +9,7 @@ use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 
 /**
- * Memanaskan cache halaman dan API publik.
+ * Memanaskan cache API publik (sumber data situs Next.js dan aplikasi mobile).
  *
  * Permintaan pertama yang harus membuka koneksi ke database bisa memakan 4-6 detik
  * (lihat docs/performa/sebelum/RINGKASAN.md). Perintah ini mengisi cache lebih dulu
@@ -19,22 +19,21 @@ class PanaskanCache extends Command
 {
     protected $signature = 'katalog:panaskan {--maks=60 : Batas jumlah halaman detail}';
 
-    protected $description = 'Isi cache halaman dan API publik agar pengunjung pertama tidak menunggu database';
+    protected $description = 'Isi cache API publik agar pengunjung pertama tidak menunggu database';
 
     public function handle(Kernel $kernel): int
     {
         // Jangan menulis berkas session untuk setiap permintaan pemanasan.
         config(['session.driver' => 'array']);
 
-        $url = ['/', '/layanan', '/barber', '/galeri', '/produk', '/katalog',
-                '/api/layanan', '/api/produk', '/api/barber', '/api/galeri'];
+        $url = ['/api/layanan', '/api/produk', '/api/barber', '/api/galeri'];
 
         $maks = max(0, (int) $this->option('maks'));
         foreach (Layanan::where('status', 'aktif')->limit($maks)->pluck('id') as $id) {
-            $url[] = "/layanan/{$id}";
+            $url[] = "/api/layanan/{$id}";
         }
         foreach (Produk::where('status', 1)->limit($maks)->pluck('id') as $id) {
-            $url[] = "/produk/{$id}";
+            $url[] = "/api/produk/{$id}";
         }
 
         $mulai = microtime(true);

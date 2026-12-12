@@ -15,69 +15,14 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\BarberController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\GaleriController;
-use App\Http\Controllers\FrontController;
-use App\Http\Controllers\FrontCustomerController;
-use App\Http\Controllers\BookingController;
 use App\Http\Controllers\OrderController;
-use App\Http\Controllers\RajaOngkirController;
 
-// ========== FRONTEND PUBLIK (Barber Flow) ==========
-Route::get('/', [FrontController::class, 'index'])->name('beranda');
-Route::get('/layanan', [FrontController::class, 'layanan'])->name('front.layanan');
-Route::get('/layanan/{id}', [FrontController::class, 'layananDetail'])->name('front.layanan.detail');
-Route::get('/barber', [FrontController::class, 'barber'])->name('front.barber');
-Route::get('/galeri', [FrontController::class, 'galeri'])->name('front.galeri');
-Route::get('/produk', [FrontController::class, 'produk'])->name('front.produk');
-Route::get('/produk/{id}', [FrontController::class, 'produkDetail'])->name('front.produk.detail');
-
-// Katalog gabungan (layanan + produk)
-Route::get('/katalog', [FrontController::class, 'catalog'])->name('front.catalog');
-
-// Auth Customer
-Route::get('/login', [FrontCustomerController::class, 'loginPage'])->name('customer.login');
-Route::post('/login', [FrontCustomerController::class, 'login'])->name('customer.login.post');
-Route::post('/register', [FrontCustomerController::class, 'register'])->name('customer.register');
-Route::post('/logout', [FrontCustomerController::class, 'logout'])->name('customer.logout');
-
-// Google OAuth
-Route::get('/auth/google/redirect', [FrontCustomerController::class, 'googleRedirect'])->name('customer.google.redirect');
-Route::get('/auth/google/callback', [FrontCustomerController::class, 'googleCallback'])->name('customer.google.callback');
-
-// Customer-only (is.customer middleware)
-Route::middleware('is.customer')->group(function () {
-    Route::get('/akun', [FrontCustomerController::class, 'akun'])->name('customer.akun');
-    Route::post('/akun/update', [FrontCustomerController::class, 'updateAkun'])->name('customer.akun.update');
-
-    // Booking
-    Route::get('/booking', [BookingController::class, 'cart'])->name('booking.cart');
-    Route::get('/booking/add/{id}', [BookingController::class, 'add'])->name('booking.add');
-    Route::get('/booking/add-produk/{id}', [BookingController::class, 'addProduk'])->name('booking.add.produk');
-    Route::post('/booking/update/{itemId}', [BookingController::class, 'update'])->name('booking.update');
-    Route::post('/booking/remove/{itemId}', [BookingController::class, 'remove'])->name('booking.remove');
-    Route::get('/booking/checkout', [BookingController::class, 'checkout'])->name('booking.checkout');
-    Route::get('/booking/slots', [BookingController::class, 'slots'])->name('booking.slots');
-    Route::post('/booking/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
-
-    // Alamat & Ongkos Kirim (RajaOngkir) — khusus order berisi produk
-    Route::get('/booking/shipping', [BookingController::class, 'selectShipping'])->name('booking.shipping');
-    Route::post('/booking/shipping/update', [BookingController::class, 'updateOngkir'])->name('booking.shipping.update');
-    Route::get('/booking/shipping/search', [RajaOngkirController::class, 'searchDestination'])->name('booking.shipping.search');
-    Route::post('/booking/shipping/cost', [RajaOngkirController::class, 'getCost'])->name('booking.shipping.cost');
-
-    // Pembayaran
-    Route::get('/pembayaran/{id}', [BookingController::class, 'payment'])->name('booking.payment');
-    Route::post('/pembayaran/{id}', [BookingController::class, 'pay'])->name('booking.pay');
-
-    // Gateway mitra (simulasi) → konfirmasi → lunas
-    Route::get('/pembayaran/{id}/gateway', [BookingController::class, 'gateway'])->name('booking.gateway');
-    Route::post('/pembayaran/{id}/konfirmasi', [BookingController::class, 'payConfirm'])->name('booking.pay.confirm');
-
-    // Struk / bukti pembayaran
-    Route::get('/struk/{id}', [BookingController::class, 'struk'])->name('booking.struk');
-
-    // Pembelian produk
-    Route::post('/produk/{id}/beli', [BookingController::class, 'buyProduk'])->name('produk.beli');
-});
+// ========== SITUS PELANGGAN ==========
+// Situs pelanggan (beranda, katalog, login, akun, keranjang, booking, checkout, pembayaran, struk) kini
+// dilayani Next.js (folder web/); Apache meneruskan jalurnya ke Next (lihat docker/apache-next.conf).
+// Kode Blade lamanya dihapus 2026-12-12; arsipnya ada di tag git "blade-terakhir".
+// Di sini hanya tersisa pintu masuk untuk lingkungan tanpa Next (mis. php artisan serve lokal).
+Route::get('/', fn () => redirect()->route('backend.login'))->name('beranda');
 
 Route::get('backend/beranda', [BerandaController::class, 'berandaBackend'])
     ->name('backend.beranda')
@@ -89,7 +34,7 @@ Route::get('backend/login', [LoginController::class, 'loginBackend'])
 Route::post('backend/login', [LoginController::class, 'authenticateBackend']);
 
 // Alias untuk route 'login' (Laravel default) -> diarahkan ke login admin.
-// Path dibuat unik agar tidak bentrok dengan '/login' milik customer.
+// Path dibuat unik agar tidak bentrok dengan '/login' milik situs pelanggan (Next.js).
 Route::get('admin-login', function () {
     return redirect()->route('backend.login');
 })->name('login');

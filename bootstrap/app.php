@@ -23,7 +23,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // Register permission middleware alias
         $middleware->alias([
             'permission'  => \App\Http\Middleware\CheckPermission::class,
-            'is.customer' => \App\Http\Middleware\IsCustomer::class,
         ]);
 
         // Kunci akun barber agar hanya bisa mengakses halaman absensi sendiri.

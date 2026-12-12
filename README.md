@@ -158,7 +158,7 @@ config/api_catalog.php       Daftar endpoint untuk API Tester
 config/api_resources.php     Daftar resource untuk kartu Resource API
 database/migrations/         Skema database
 resources/views/backend/     Tampilan panel admin
-resources/views/frontend/    Tampilan website pelanggan
+web/                         Website pelanggan (Next.js); Laravel hanya API dan admin
 routes/api.php               Rute REST API
 routes/web.php               Rute website dan panel admin
 barber_flow/                 Source aplikasi Flutter

@@ -77,13 +77,16 @@ jobs:
           cek "Laravel hidup (/backend/login)" "$(curl -s -o /dev/null -w '%{http_code}' $B/backend/login)" 200
           cek "Next: /api/slot tanggal salah ditolak 422" "$(curl -s -o /dev/null -w '%{http_code}' "$B/api/slot?tanggal=bad")" 422
           cek "Next: /api/ongkir/cari tanpa sesi 401" "$(curl -s -o /dev/null -w '%{http_code}' "$B/api/ongkir/cari?q=abc")" 401
-          cek "Cookie percobaan dipasang" "$(curl -si $B/uji-next-aktif | grep -ci '^set-cookie: bf_next=1')" 1
           cek "DNS dipetakan di /etc/hosts" "$(docker exec uji grep -c '#bf-pin' /etc/hosts | awk '{print ($1>=1)?1:0}')" 1
-          cek "Pengalihan cookie memakai https" "$(curl -si $B/uji-next-aktif | grep -ci '^location: https://')" 1
-          cek "Dengan cookie: /keranjang dilayani Next" "$(curl -s -o /dev/null -w '%{http_code}' -H 'Cookie: bf_next=1' $B/keranjang)" 200
-          cek "Dengan cookie: header keamanan Next ada" "$(curl -sI -H 'Cookie: bf_next=1' $B/keranjang | grep -ci '^content-security-policy')" 1
-          cek "Tanpa cookie: /keranjang BUKAN Next" "$(curl -sI $B/keranjang | grep -ci '^content-security-policy')" 0
-          cek "Dengan cookie: /image tetap dari Apache" "$(curl -s -o /dev/null -w '%{http_code}' -H 'Cookie: bf_next=1' $B/image/logos/logo.png)" 200
+          # Semua halaman pelanggan dilayani Next (ditandai header CSP milik Next), tanpa cookie apa pun.
+          cek "/keranjang dilayani Next" "$(curl -s -o /dev/null -w '%{http_code}' $B/keranjang)" 200
+          cek "/login dilayani Next" "$(curl -s -o /dev/null -w '%{http_code}' $B/login)" 200
+          cek "Header keamanan Next ada" "$(curl -sI $B/keranjang | grep -ci '^content-security-policy')" 1
+          cek "/checkout tanpa sesi -> login (Next)" "$(curl -s -o /dev/null -w '%{http_code}' $B/checkout)" 307
+          cek "Alamat lama /booking -> /keranjang" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $B/booking | sed 's#http://[^/]*##')" "301 /keranjang"
+          cek "Alamat lama /auth/google/redirect -> /login" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $B/auth/google/redirect | sed 's#http://[^/]*##')" "301 /login"
+          cek "/image tetap dari Apache" "$(curl -s -o /dev/null -w '%{http_code}' $B/image/logos/logo.png)" 200
+          cek "Halaman pemeliharaan tersedia" "$(curl -s -o /dev/null -w '%{http_code}' $B/pemeliharaan.html)" 200
 
           if [ "$gagal" -ne 0 ]; then
             echo "=== log kontainer ==="; docker logs uji 2>&1 | tail -60

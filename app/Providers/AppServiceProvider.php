@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Http\Controllers\Api\CatalogApiController;
-use App\Http\Controllers\FrontController;
 use App\Support\NextRevalidator;
 use App\Models\Barber;
 use App\Models\Galeri;
@@ -68,7 +67,6 @@ class AppServiceProvider extends ServiceProvider
             // sebelum transaksi selesai.
             $setelahUbah = function () use ($model) {
                 CatalogApiController::forgetCache();
-                FrontController::lupakan();
                 NextRevalidator::kirim(NextRevalidator::tagUntuk($model));
             };
             $model::saved(fn () => DB::afterCommit($setelahUbah));
