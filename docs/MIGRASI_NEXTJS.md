@@ -225,6 +225,10 @@ Perbedaan yang disengaja dari versi Blade: (1) layanan selalu 1 sesi per item (A
 - [x] Uji ujung ke ujung diulang dengan header CSP aktif (akun 29, reset password, pesanan 51 pemeriksaan termasuk tanpa pelanggaran CSP dan HTML akun tanpa token), tes Laravel 20 lulus.
 - Keputusan foto profil: tidak dimigrasikan (opsi 1, default) kecuali pemilik proyek meminta endpoint unggah.
 
+### Temuan 2026-12-12: DNS kontainer 4 detik per lookup
+
+Diagnostik sementara di produksi menunjukkan SETIAP penerjemahan nama host di dalam kontainer menunggu ±4,0 detik (DNS bawaan Docker `127.0.0.11`), sedangkan TCP, handshake MySQL, dan query cepat (koneksi MySQL 4,0 dtk hampir seluruhnya DNS). Itu penyebab utama jeda 4,5 detik pada login, booking, dan ongkir (dan "5 detik lebih" yang dikeluhkan dosen). Perbaikan: `docker-entrypoint.sh` memetakan host yang dipakai (database, Google, RajaOngkir, domain sendiri) ke `/etc/hosts` dan menyegarkannya tiap 5 menit. Hasil di produksi: login 4,6 -> 0,6 dtk, login Google 4,5 -> 0,8 dtk, `booking-slots` 4,5 -> 0,35 dtk, DNS 4009 -> 0 ms, MySQL 4012 -> 2 ms. `DB_PERSISTENT` tidak lagi diperlukan. Host tambahan yang kena masalah serupa bisa ditambahkan lewat env `PIN_DNS_EXTRA` (dipisah spasi).
+
 ### Fase 8: Deploy bertahap (M)
 
 - [ ] Pasang reverse proxy dengan pemisahan jalur (lihat Aturan Keras).

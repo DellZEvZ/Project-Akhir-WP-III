@@ -14,8 +14,6 @@ Route::get('/produk/{id}',  [CatalogApiController::class, 'produkShow']);
 Route::get('/barber',       [CatalogApiController::class, 'barber']);
 Route::get('/galeri',       [CatalogApiController::class, 'galeri']);
 // Jam yang sudah penuh pada tanggal tertentu (untuk form booking web/app). Hanya jam, tanpa data pelanggan.
-// SEMENTARA (hapus setelah diagnosis jeda 4,5 dtk): hanya angka waktu.
-Route::get('/_diag-waktu', \App\Http\Controllers\Api\DiagWaktuController::class)->middleware('throttle:6,1');
 Route::get('/booking-slots', [BookingApiController::class, 'slots'])->middleware('throttle:60,1');
 
 // Auth customer
