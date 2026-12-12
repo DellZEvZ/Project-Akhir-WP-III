@@ -1,0 +1,16 @@
+# Pengembangan lokal: Laravel (php artisan serve di host :8000) + Next.js di Docker.
+# Pakai:  docker compose -f docker-compose.web.yml up --build
+# Produksi tetap memakai docker-compose.yml (Laravel); Next.js ditambahkan saat Fase 8.
+services:
+  web:
+    build:
+      context: ./web
+      args:
+        API_BASE_URL: http://host.docker.internal:8000/api
+    ports:
+      - "3000:3000"
+    environment:
+      API_BASE_URL: http://host.docker.internal:8000/api
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-ganti-saya}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

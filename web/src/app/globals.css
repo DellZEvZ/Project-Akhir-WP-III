@@ -1,0 +1,538 @@
+/* Token desain disalin dari resources/views/frontend/v_layouts/app.blade.php */
+:root {
+    --bf-dark: #2d2d2d;
+    --bf-darker: #232323;
+    --bf-gold: #800020; /* maroon */
+    --bf-gold-light: #a0283c;
+    --bf-ice: #f8f8f8;
+}
+
+* {
+    box-sizing: border-box;
+}
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: var(--font-roboto), sans-serif;
+    color: var(--bf-dark);
+    background: #fff;
+}
+h1,
+h2,
+h3,
+h4,
+h5 {
+    font-family: var(--font-oswald), sans-serif;
+    letter-spacing: 0.5px;
+}
+
+/* ---- Disalin dari app.blade.php ---- */
+.navbar-bf {
+    background: var(--bf-dark);
+}
+.navbar-bf .navbar-brand {
+    font-family: var(--font-oswald), sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #fff;
+    letter-spacing: 1px;
+}
+.navbar-bf .navbar-brand .gold {
+    color: var(--bf-gold-light);
+}
+.navbar-bf .nav-link {
+    color: #e6e6e6;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+}
+.navbar-bf .nav-link:hover,
+.navbar-bf .nav-link.active {
+    color: var(--bf-gold-light);
+}
+
+.btn-gold {
+    background: var(--bf-gold);
+    border: none;
+    color: var(--bf-ice);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.btn-gold:hover {
+    background: var(--bf-gold-light);
+    color: var(--bf-ice);
+}
+.btn-outline-gold {
+    border: 2px solid var(--bf-gold);
+    color: var(--bf-gold);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+.btn-outline-gold:hover {
+    background: var(--bf-gold);
+    color: var(--bf-ice);
+}
+
+.text-gold {
+    color: var(--bf-gold) !important;
+}
+.bg-dark-bf {
+    background: var(--bf-dark) !important;
+}
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    padding: 120px 0;
+}
+.hero-slides {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    animation: heroFade 30s infinite;
+}
+.hero-slide:nth-child(1) {
+    animation-delay: 0s;
+}
+.hero-slide:nth-child(2) {
+    animation-delay: 6s;
+}
+.hero-slide:nth-child(3) {
+    animation-delay: 12s;
+}
+.hero-slide:nth-child(4) {
+    animation-delay: 18s;
+}
+.hero-slide:nth-child(5) {
+    animation-delay: 24s;
+}
+@keyframes heroFade {
+    0% {
+        opacity: 0;
+        transform: scale(1.06);
+    }
+    3% {
+        opacity: 1;
+    }
+    17% {
+        opacity: 1;
+    }
+    20% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1);
+    }
+}
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(rgba(45, 45, 45, 0.72), rgba(45, 45, 45, 0.85));
+}
+.hero .container {
+    position: relative;
+    z-index: 2;
+}
+.hero h1 {
+    font-size: 54px;
+    font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+        animation: none;
+    }
+    .hero-slide:nth-child(1) {
+        opacity: 1;
+    }
+}
+
+/* Image page headers + section backgrounds with dark overlay for readability */
+.page-header {
+    position: relative;
+    color: #fff;
+    padding: 56px 0;
+    background-size: cover;
+    background-position: center;
+}
+.page-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(rgba(45, 45, 45, 0.78), rgba(45, 45, 45, 0.9));
+}
+.page-header .container {
+    position: relative;
+    z-index: 2;
+}
+
+.section-bg {
+    position: relative;
+    background-size: cover;
+    background-position: center;
+}
+.section-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgba(45, 45, 45, 0.92);
+}
+.section-bg > .container {
+    position: relative;
+    z-index: 2;
+}
+.section-bg .section-title,
+.section-bg h2 {
+    color: #fff;
+}
+.section-bg .text-muted {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+.section-title {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 8px;
+}
+.section-title:after {
+    content: "";
+    display: block;
+    width: 60px;
+    height: 3px;
+    background: var(--bf-gold);
+    margin: 10px auto 0;
+}
+
+.card-bf {
+    border: none;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    transition:
+        transform 0.25s,
+        box-shadow 0.25s;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.card-bf:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+}
+
+footer.bf-footer {
+    background: var(--bf-darker);
+    color: var(--bf-ice);
+    padding: 50px 0 20px;
+}
+footer.bf-footer a {
+    color: #dcdcdc;
+    text-decoration: none;
+}
+footer.bf-footer a:hover {
+    color: var(--bf-gold-light);
+}
+
+.price-tag {
+    color: var(--bf-gold);
+    font-weight: 700;
+    font-family: var(--font-oswald), sans-serif;
+}
+
+.text-gold {
+    color: var(--bf-gold) !important;
+}
+
+/* ===== Keranjang, checkout, pembayaran, struk (porting dari layout Blade) ===== */
+.cart-badge {
+    position: absolute;
+    top: 0;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    background: var(--bf-gold);
+    color: #fff;
+    font-family: var(--font-roboto), "Roboto", sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px var(--bf-dark);
+}
+
+.dest-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    max-height: 240px;
+    overflow-y: auto;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    z-index: 20;
+}
+.dest-list li {
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.4;
+    cursor: pointer;
+    border-bottom: 1px solid #f2f2f2;
+}
+.dest-list li:last-child {
+    border-bottom: none;
+}
+.dest-list li:hover {
+    background: #fdf6e3;
+}
+.dest-list .d-main {
+    font-weight: 600;
+    color: #222;
+}
+.dest-list .d-sub {
+    font-size: 11px;
+    color: #999;
+    margin-top: 1px;
+}
+.dest-empty {
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #999;
+}
+
+.pay-tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+.pay-tabbtn {
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    padding: 10px 14px;
+    font-family: var(--font-oswald), "Oswald", sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+    cursor: pointer;
+}
+.pay-tabbtn:hover {
+    color: var(--bf-gold);
+}
+.pay-tabbtn.active {
+    color: var(--bf-gold);
+    border-bottom-color: var(--bf-gold);
+}
+.pay-ch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 2px solid #e6e6e6;
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    margin-bottom: 10px;
+    position: relative;
+    transition: 0.15s;
+}
+.pay-ch:hover {
+    border-color: var(--bf-gold);
+}
+.pay-ch input {
+    position: absolute;
+    opacity: 0;
+}
+.pay-ch:has(input:checked) {
+    border-color: var(--bf-gold);
+    box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.08);
+}
+.pay-ch:has(input:checked)::after {
+    content: "\2713";
+    position: absolute;
+    right: 14px;
+    color: var(--bf-gold);
+    font-weight: 800;
+}
+.pay-ch:has(input:focus-visible) {
+    outline: 2px solid var(--bf-gold);
+}
+.pay-logo {
+    width: 54px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 11px;
+    color: #fff;
+    flex: 0 0 auto;
+    position: relative;
+    overflow: hidden;
+    background: #888;
+}
+.pay-logo img {
+    object-fit: contain;
+    background: #fff;
+}
+.logo-ovo {
+    background: #4c2a86;
+}
+.logo-dana {
+    background: #118eea;
+}
+.logo-gopay {
+    background: #00aa13;
+}
+.logo-shopeepay {
+    background: #ee4d2d;
+}
+.logo-bca {
+    background: #0060af;
+}
+.logo-bni {
+    background: #ec6726;
+}
+.logo-mandiri {
+    background: #003d79;
+}
+.logo-bri {
+    background: #00529c;
+}
+
+.struk {
+    max-width: 420px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    padding: 28px;
+}
+.struk-head {
+    text-align: center;
+    border-bottom: 2px dashed #e0e0e0;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+}
+.struk-paid {
+    display: inline-block;
+    margin-top: 8px;
+    border: 2px solid #1f8f5f;
+    color: #1f8f5f;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    padding: 3px 12px;
+    border-radius: 999px;
+}
+.struk-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+.struk-row span:first-child {
+    color: #888;
+}
+.struk-items {
+    border-block: 2px dashed #e0e0e0;
+    padding-block: 12px;
+    margin-block: 12px;
+}
+.struk-qr svg {
+    width: 150px;
+    height: 150px;
+}
+@media print {
+    .navbar,
+    .bf-footer,
+    .struk-actions {
+        display: none !important;
+    }
+    body {
+        background: #fff;
+    }
+}
+
+/* ===== Tab katalog (Layanan/Produk) ===== */
+.cat-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.cat-tab {
+    font-family: var(--font-oswald), "Oswald", sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 8px 22px;
+    border-radius: 999px;
+    border: 2px solid #e0e0e0;
+    background: #fff;
+    color: var(--bf-dark);
+    cursor: pointer;
+    transition: 0.2s;
+}
+.cat-tab:hover {
+    border-color: var(--bf-gold);
+    color: var(--bf-gold);
+}
+.cat-tab.active {
+    background: var(--bf-gold);
+    border-color: var(--bf-gold);
+    color: #fff;
+}
+.cat-pane {
+    display: none;
+}
+.cat-pane.active {
+    display: block;
+}
+
+/* ===== Animasi masuk keranjang ===== */
+.cart-bounce {
+    animation: cartBounce 0.45s ease;
+}
+@keyframes cartBounce {
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    30% {
+        transform: scale(1.35);
+    }
+    60% {
+        transform: scale(0.9);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cart-bounce {
+        animation: none;
+    }
+}

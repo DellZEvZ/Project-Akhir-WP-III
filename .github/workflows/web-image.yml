@@ -1,0 +1,47 @@
+name: Build and Push Web (Next.js) Image
+
+on:
+  push:
+    branches: [ "main", "master" ]
+    paths: [ "web/**", ".github/workflows/web-image.yml" ]
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to Private Registry
+        uses: docker/login-action@v3
+        with:
+          registry: dkr-reg.serenetia.com
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          # Image terpisah dari Laravel (project-akhir-wp-ii).
+          images: dkr-reg.serenetia.com/dellzevz/project-akhir-wp-ii-web
+          tags: |
+            type=sha,prefix=sha-
+            type=ref,event=branch
+            latest
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./web
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            API_BASE_URL=${{ vars.API_BASE_URL || 'https://barbershop.seretia.link/api' }}
+            NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
